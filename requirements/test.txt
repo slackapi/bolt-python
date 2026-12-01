@@ -1,7 +1,7 @@
 # pip install -r requirements/test.txt
 
 # pytest
-pytest<9.2
+pytest<9.3
 
 # pytest-cov
 # Note: only needed to evaluate coverage on the latest supported python version
