@@ -11,8 +11,13 @@ from slack_bolt.error import BoltError
 from slack_bolt.version import __version__ as bolt_version
 
 
-def create_web_client(token: Optional[str] = None, logger: Optional[Logger] = None) -> WebClient:
+def create_web_client(
+    token: Optional[str] = None,
+    logger: Optional[Logger] = None,
+    base_url: str = WebClient.BASE_URL,
+) -> WebClient:
     return WebClient(
+        base_url=base_url,
         token=token,
         logger=logger,
         user_agent_prefix=f"Bolt/{bolt_version}",
