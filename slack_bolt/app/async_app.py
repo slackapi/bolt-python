@@ -245,7 +245,6 @@ class AsyncApp:
                 self._framework_logger.warning(warning_client_prioritized_and_token_skipped())
         else:
             self._async_client = create_async_web_client(
-                base_url=os.environ.get("SLACK_API_URL") or AsyncWebClient.BASE_URL,
                 # NOTE: the token here can be None
                 token=token,
                 logger=self._framework_logger,
