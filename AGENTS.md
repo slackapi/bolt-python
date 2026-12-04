@@ -129,6 +129,10 @@ Middleware is the project's preferred approach for cross-cutting concerns. Befor
 
 The core package depends ONLY on `slack_sdk` (defined in `pyproject.toml`). Never add runtime dependencies to `pyproject.toml`. Additional dependencies go in the appropriate `requirements/*.txt` file.
 
+### Generated Reference Docs
+
+Never edit `docs/reference/` by hand. pdoc generates it from the docstrings in `slack_bolt/` with `./scripts/generate_api_docs.sh` during a release. Change the docstrings and leave the regeneration to the release commit.
+
 ## Architecture
 
 ### Request Processing Pipeline
