@@ -49,11 +49,11 @@ el.replaceWith(d);
 <dl>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.aiohttp" href="aiohttp/index.html">slack_bolt.adapter.socket_mode.aiohttp</a></code></dt>
 <dd>
-<div class="desc"><p><a href="https://pypi.org/project/aiohttp/"><code>aiohttp</code></a> based implementation / asyncio compatible</p></div>
+<div class="desc"><p><a href="https://pypi.org/project/aiohttp/"><code>aiohttp</code></a> based implementation / asyncio compatible.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.async_base_handler" href="async_base_handler.html">slack_bolt.adapter.socket_mode.async_base_handler</a></code></dt>
 <dd>
-<div class="desc"><p>The base class of asyncio-based Socket Mode client implementation</p></div>
+<div class="desc"><p>The base class of asyncio-based Socket Mode client implementation.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.async_handler" href="async_handler.html">slack_bolt.adapter.socket_mode.async_handler</a></code></dt>
 <dd>
@@ -61,29 +61,28 @@ el.replaceWith(d);
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.async_internals" href="async_internals.html">slack_bolt.adapter.socket_mode.async_internals</a></code></dt>
 <dd>
-<div class="desc"><p>Internal functions</p></div>
+<div class="desc"><p>Internal functions.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.base_handler" href="base_handler.html">slack_bolt.adapter.socket_mode.base_handler</a></code></dt>
 <dd>
-<div class="desc"><p>The base class of Socket Mode client implementation.
-If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</code> instead.</p></div>
+<div class="desc"><p>The base class of Socket Mode client implementation …</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.builtin" href="builtin/index.html">slack_bolt.adapter.socket_mode.builtin</a></code></dt>
 <dd>
-<div class="desc"><p>The built-in implementation, which does not have any external dependencies</p></div>
+<div class="desc"><p>The built-in implementation, which does not have any external dependencies.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.internals" href="internals.html">slack_bolt.adapter.socket_mode.internals</a></code></dt>
 <dd>
-<div class="desc"><p>Internal functions</p></div>
+<div class="desc"><p>Internal functions.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.websocket_client" href="websocket_client/index.html">slack_bolt.adapter.socket_mode.websocket_client</a></code></dt>
 <dd>
-<div class="desc"><p><a href="https://pypi.org/project/websocket-client/"><code>websocket-client</code></a> based implementation</p></div>
+<div class="desc"><p><a href="https://pypi.org/project/websocket-client/"><code>websocket-client</code></a> based implementation.</p></div>
 </dd>
 <dt><code class="name"><a title="slack_bolt.adapter.socket_mode.websockets" href="websockets/index.html">slack_bolt.adapter.socket_mode.websockets</a></code></dt>
 <dd>
 <div class="desc"><p><a href="https://pypi.org/project/websockets/"><code>websockets</code></a> based implementation
-/ asyncio compatible</p></div>
+/ asyncio compatible.</p></div>
 </dd>
 </dl>
 </section>
@@ -124,7 +123,7 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
         receive_buffer_size: int = 1024,
         concurrency: int = 10,
     ):
-        &#34;&#34;&#34;Socket Mode adapter for Bolt apps
+        &#34;&#34;&#34;Socket Mode adapter for Bolt apps.
 
         Args:
             app: The Bolt app
@@ -164,9 +163,10 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
         bolt_resp: BoltResponse = run_bolt_app(self.app, req)
         send_response(client, req, bolt_resp, start)</code></pre>
 </details>
-<div class="desc"><p>Socket Mode adapter for Bolt apps</p>
-<h2 id="args">Args</h2>
+<div class="desc"><p>Socket Mode adapter for Bolt apps.</p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>app</code></strong></dt>
 <dd>The Bolt app</dd>
 <dt><strong><code>app_token</code></strong></dt>
