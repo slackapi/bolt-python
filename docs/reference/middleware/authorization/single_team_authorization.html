@@ -68,6 +68,7 @@ el.replaceWith(d);
         Args:
             auth_test_result: The initial `auth.test` API call result.
             base_logger: The base logger
+            user_facing_authorize_error_message: The message shown to the end-user when authorization fails
         &#34;&#34;&#34;
         self.auth_test_result = auth_test_result
         self.logger = get_bolt_logger(SingleTeamAuthorization, base_logger=base_logger)
@@ -125,12 +126,15 @@ el.replaceWith(d);
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
 <p>Single-workspace authorization.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>auth_test_result</code></strong></dt>
 <dd>The initial <code>auth.test</code> API call result.</dd>
 <dt><strong><code>base_logger</code></strong></dt>
 <dd>The base logger</dd>
+<dt><strong><code>user_facing_authorize_error_message</code></strong></dt>
+<dd>The message shown to the end-user when authorization fails</dd>
 </dl></div>
 <h3>Ancestors</h3>
 <ul class="hlist">
