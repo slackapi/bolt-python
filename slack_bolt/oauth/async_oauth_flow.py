@@ -134,7 +134,7 @@ class AsyncOAuthFlow:
             else SQLite3OAuthStateStore(database=database, expiration_seconds=state_expiration_seconds, logger=logger)
         )
         return AsyncOAuthFlow(
-            client=client or AsyncWebClient(),
+            client=client,
             logger=logger,
             settings=AsyncOAuthSettings(
                 # OAuth flow parameters/credentials
