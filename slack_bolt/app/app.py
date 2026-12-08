@@ -171,7 +171,8 @@ class App:
             signing_secret: The Signing Secret value used for verifying requests from Slack.
             token: The bot/user access token required only for single-workspace app.
             token_verification_enabled: Verifies the validity of the given token if True.
-            client: The singleton `slack_sdk.WebClient` instance for this app.
+            client: The singleton `slack_sdk.WebClient` instance for this app. When absent, the created client's
+                `base_url` defaults to the `SLACK_API_URL` environment variable if set.
             before_authorize: A global middleware that can be executed right before authorize function
             authorize: The function to authorize an incoming request from Slack
                 by checking if there is a team/user in the installation data.

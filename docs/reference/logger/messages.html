@@ -272,7 +272,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def error_token_required() -&gt; str:
-    return &#34;Either an env variable `SLACK_BOT_TOKEN` &#34; &#34;or `token` argument in the constructor is required.&#34;</code></pre>
+    return &#34;Either an env variable `SLACK_BOT_TOKEN` or `token` argument in the constructor is required.&#34;</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
@@ -318,7 +318,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">def warning_ack_timeout_has_no_effect(identifier: Union[str, Pattern], ack_timeout: int) -&gt; str:
     handler_example = f&#39;@app.function(&#34;{identifier}&#34;)&#39; if isinstance(identifier, str) else f&#34;@app.function({identifier})&#34;
-    return f&#34;On {handler_example}, as `auto_acknowledge` is `True`, &#34; f&#34;`ack_timeout={ack_timeout}` you gave will be unused&#34;</code></pre>
+    return f&#34;On {handler_example}, as `auto_acknowledge` is `True`, `ack_timeout={ack_timeout}` you gave will be unused&#34;</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
@@ -332,8 +332,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">def warning_bot_only_conflicts() -&gt; str:
     return (
-        &#34;installation_store_bot_only exists in both App and OAuthFlow.settings. &#34;
-        &#34;The one passed in App constructor is used.&#34;
+        &#34;installation_store_bot_only exists in both App and OAuthFlow.settings. The one passed in App constructor is used.&#34;
     )</code></pre>
 </details>
 <div class="desc"></div>
@@ -402,9 +401,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def warning_token_skipped() -&gt; str:
-    return (
-        &#34;As `installation_store` or `authorize` has been used, &#34; &#34;`token` (or SLACK_BOT_TOKEN env variable) will be ignored.&#34;
-    )</code></pre>
+    return &#34;As `installation_store` or `authorize` has been used, `token` (or SLACK_BOT_TOKEN env variable) will be ignored.&#34;</code></pre>
 </details>
 <div class="desc"></div>
 </dd>
@@ -417,7 +414,8 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def warning_unhandled_by_global_middleware(
-    name: str, req: Union[BoltRequest, &#34;AsyncBoltRequest&#34;]  # type: ignore[name-defined]
+    name: str,
+    req: Union[BoltRequest, &#34;AsyncBoltRequest&#34;],  # type: ignore[name-defined]
 ) -&gt; str:
     return (
         f&#34;A global middleware ({name}) skipped calling either `next()` or `next_()` &#34;
@@ -448,8 +446,8 @@ el.replaceWith(d);
         return _build_unhandled_request_suggestion(
             default_message,
             f&#34;&#34;&#34;
-from slack_bolt.workflows.step{&#39;.async_step&#39; if is_async else &#39;&#39;} import {&#39;Async&#39; if is_async else &#39;&#39;}WorkflowStep
-ws = {&#39;Async&#39; if is_async else &#39;&#39;}WorkflowStep(
+from slack_bolt.workflows.step{&#34;.async_step&#34; if is_async else &#34;&#34;} import {&#34;Async&#34; if is_async else &#34;&#34;}WorkflowStep
+ws = {&#34;Async&#34; if is_async else &#34;&#34;}WorkflowStep(
     callback_id=&#34;{callback_id}&#34;,
     edit=edit,
     save=save,
@@ -468,8 +466,8 @@ app.step(ws)
             default_message,
             f&#34;&#34;&#34;
 @app.action(&#34;{action_id_or_callback_id}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_some_action(ack, body, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_some_action(ack, body, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
 &#34;&#34;&#34;,
         )
@@ -479,13 +477,13 @@ app.step(ws)
         if req.body.get(&#34;action_id&#34;) is not None:
             constraints = &#39;&#34;&#39; + req.body[&#34;action_id&#34;] + &#39;&#34;&#39;
         elif req.body.get(&#34;type&#34;) == &#34;dialog_suggestion&#34;:
-            constraints = f&#34;&#34;&#34;{{&#34;type&#34;: &#34;dialog_suggestion&#34;, &#34;callback_id&#34;: &#34;{req.body.get(&#39;callback_id&#39;)}&#34;}}&#34;&#34;&#34;
+            constraints = f&#34;&#34;&#34;{{&#34;type&#34;: &#34;dialog_suggestion&#34;, &#34;callback_id&#34;: &#34;{req.body.get(&#34;callback_id&#34;)}&#34;}}&#34;&#34;&#34;
         return _build_unhandled_request_suggestion(
             default_message,
             f&#34;&#34;&#34;
 @app.options({constraints})
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_some_options(ack):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack(options=[ ... ])
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_some_options(ack):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack(options=[ ... ])
 &#34;&#34;&#34;,
         )
     if is_shortcut(req.body):
@@ -495,8 +493,8 @@ app.step(ws)
             default_message,
             f&#34;&#34;&#34;
 @app.shortcut(&#34;{id}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_shortcuts(ack, body, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_shortcuts(ack, body, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
 &#34;&#34;&#34;,
         )
@@ -505,9 +503,9 @@ app.step(ws)
         return _build_unhandled_request_suggestion(
             default_message,
             f&#34;&#34;&#34;
-@app.view(&#34;{req.body.get(&#39;view&#39;, {}).get(&#39;callback_id&#39;, &#39;modal-view-id&#39;)}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_view_submission_events(ack, body, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+@app.view(&#34;{req.body.get(&#34;view&#34;, {}).get(&#34;callback_id&#34;, &#34;modal-view-id&#34;)}&#34;)
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_view_submission_events(ack, body, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
 &#34;&#34;&#34;,
         )
@@ -516,9 +514,9 @@ app.step(ws)
         return _build_unhandled_request_suggestion(
             default_message,
             f&#34;&#34;&#34;
-@app.view_closed(&#34;{req.body.get(&#39;view&#39;, {}).get(&#39;callback_id&#39;, &#39;modal-view-id&#39;)}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_view_closed_events(ack, body, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+@app.view_closed(&#34;{req.body.get(&#34;view&#34;, {}).get(&#34;callback_id&#34;, &#34;modal-view-id&#34;)}&#34;)
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_view_closed_events(ack, body, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
 &#34;&#34;&#34;,
         )
@@ -533,23 +531,23 @@ app.step(ws)
                 default_message,
                 f&#34;&#34;&#34;
 @app.function(&#34;{callback_id}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_some_function(ack, body, complete, fail, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_some_function(ack, body, complete, fail, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
     try:
         # TODO: do something here
         outputs = {{}}
-        {&#39;await &#39; if is_async else &#39;&#39;}complete(outputs=outputs)
+        {&#34;await &#34; if is_async else &#34;&#34;}complete(outputs=outputs)
     except Exception as e:
         error = f&#34;Failed to handle a function request (error: {{e}})&#34;
-        {&#39;await &#39; if is_async else &#39;&#39;}fail(error=error)
+        {&#34;await &#34; if is_async else &#34;&#34;}fail(error=error)
 &#34;&#34;&#34;,
             )
         return _build_unhandled_request_suggestion(
             default_message,
             f&#34;&#34;&#34;
 @app.event(&#34;{event_type}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_{event_type}_events(body, logger):
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_{event_type}_events(body, logger):
     logger.info(body)
 &#34;&#34;&#34;,
         )
@@ -560,8 +558,8 @@ app.step(ws)
             default_message,
             f&#34;&#34;&#34;
 @app.command(&#34;{command}&#34;)
-{&#39;async &#39; if is_async else &#39;&#39;}def handle_some_command(ack, body, logger):
-    {&#39;await &#39; if is_async else &#39;&#39;}ack()
+{&#34;async &#34; if is_async else &#34;&#34;}def handle_some_command(ack, body, logger):
+    {&#34;await &#34; if is_async else &#34;&#34;}ack()
     logger.info(body)
 &#34;&#34;&#34;,
         )

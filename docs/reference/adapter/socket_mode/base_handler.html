@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="generator" content="pdoc3 0.11.6">
 <title>slack_bolt.adapter.socket_mode.base_handler API documentation</title>
-<meta name="description" content="The base class of Socket Mode client implementation.
-If you want to build asyncio-based ones, use `AsyncBaseSocketModeHandler` instead.">
+<meta name="description" content="The base class of Socket Mode client implementation …">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
@@ -37,8 +36,8 @@ el.replaceWith(d);
 <h1 class="title">Module <code>slack_bolt.adapter.socket_mode.base_handler</code></h1>
 </header>
 <section id="section-intro">
-<p>The base class of Socket Mode client implementation.
-If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</code> instead.</p>
+<p>The base class of Socket Mode client implementation.</p>
+<p>If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</code> instead.</p>
 </section>
 <section>
 </section>
@@ -71,20 +70,20 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
         raise NotImplementedError()
 
     def connect(self):
-        &#34;&#34;&#34;Establishes a new connection with the Socket Mode server&#34;&#34;&#34;
+        &#34;&#34;&#34;Establishes a new connection with the Socket Mode server.&#34;&#34;&#34;
         self.client.connect()
 
     def disconnect(self):
-        &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server&#34;&#34;&#34;
+        &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server.&#34;&#34;&#34;
         self.client.disconnect()
 
     def close(self):
-        &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up&#34;&#34;&#34;
+        &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up.&#34;&#34;&#34;
         self.client.close()
 
     def start(self):
-        &#34;&#34;&#34;Establishes a new connection and then blocks the current thread
-        to prevent the termination of this process.
+        &#34;&#34;&#34;Establishes a new connection and then blocks the current thread to prevent the termination of this process.
+
         If you don&#39;t want to block the current thread, use `#connect()` method instead.
         &#34;&#34;&#34;
         self.connect()
@@ -128,10 +127,10 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def close(self):
-    &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up&#34;&#34;&#34;
+    &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up.&#34;&#34;&#34;
     self.client.close()</code></pre>
 </details>
-<div class="desc"><p>Disconnects from the Socket Mode server and cleans the resources this instance holds up</p></div>
+<div class="desc"><p>Disconnects from the Socket Mode server and cleans the resources this instance holds up.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.base_handler.BaseSocketModeHandler.connect"><code class="name flex">
 <span>def <span class="ident">connect</span></span>(<span>self)</span>
@@ -142,10 +141,10 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def connect(self):
-    &#34;&#34;&#34;Establishes a new connection with the Socket Mode server&#34;&#34;&#34;
+    &#34;&#34;&#34;Establishes a new connection with the Socket Mode server.&#34;&#34;&#34;
     self.client.connect()</code></pre>
 </details>
-<div class="desc"><p>Establishes a new connection with the Socket Mode server</p></div>
+<div class="desc"><p>Establishes a new connection with the Socket Mode server.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.base_handler.BaseSocketModeHandler.disconnect"><code class="name flex">
 <span>def <span class="ident">disconnect</span></span>(<span>self)</span>
@@ -156,10 +155,10 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def disconnect(self):
-    &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server&#34;&#34;&#34;
+    &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server.&#34;&#34;&#34;
     self.client.disconnect()</code></pre>
 </details>
-<div class="desc"><p>Disconnects the current WebSocket connection with the Socket Mode server</p></div>
+<div class="desc"><p>Disconnects the current WebSocket connection with the Socket Mode server.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.base_handler.BaseSocketModeHandler.handle"><code class="name flex">
 <span>def <span class="ident">handle</span></span>(<span>self,<br>client: slack_sdk.socket_mode.client.BaseSocketModeClient,<br>req: slack_sdk.socket_mode.request.SocketModeRequest) ‑> None</span>
@@ -179,8 +178,9 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
     raise NotImplementedError()</code></pre>
 </details>
 <div class="desc"><p>Handles Socket Mode envelope requests through a WebSocket connection.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>this Socket Mode client instance</dd>
 <dt><strong><code>req</code></strong></dt>
@@ -196,8 +196,8 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def start(self):
-    &#34;&#34;&#34;Establishes a new connection and then blocks the current thread
-    to prevent the termination of this process.
+    &#34;&#34;&#34;Establishes a new connection and then blocks the current thread to prevent the termination of this process.
+
     If you don&#39;t want to block the current thread, use `#connect()` method instead.
     &#34;&#34;&#34;
     self.connect()
@@ -213,9 +213,8 @@ If you want to build asyncio-based ones, use <code>AsyncBaseSocketModeHandler</c
 
     Event().wait()</code></pre>
 </details>
-<div class="desc"><p>Establishes a new connection and then blocks the current thread
-to prevent the termination of this process.
-If you don't want to block the current thread, use <code>#connect()</code> method instead.</p></div>
+<div class="desc"><p>Establishes a new connection and then blocks the current thread to prevent the termination of this process.</p>
+<p>If you don't want to block the current thread, use <code>#connect()</code> method instead.</p></div>
 </dd>
 </dl>
 </dd>

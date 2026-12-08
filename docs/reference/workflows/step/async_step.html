@@ -75,10 +75,9 @@ el.replaceWith(d);
         app_name: Optional[str] = None,
         base_logger: Optional[Logger] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Args:
             callback_id: The callback_id for this step from app
@@ -121,10 +120,9 @@ el.replaceWith(d);
         callback_id: Union[str, Pattern],
         base_logger: Optional[Logger] = None,
     ) -&gt; AsyncWorkflowStepBuilder:
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
         &#34;&#34;&#34;
         return AsyncWorkflowStepBuilder(callback_id, base_logger=base_logger)
 
@@ -198,11 +196,11 @@ el.replaceWith(d);
         else:
             raise ValueError(f&#34;Invalid name {name}&#34;)</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
-<h2 id="args">Args</h2>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>callback_id</code></strong></dt>
 <dd>The callback_id for this step from app</dd>
 <dt><strong><code>edit</code></strong></dt>
@@ -250,9 +248,8 @@ When it's a list, the first one is responsible for ack() while the rest are lazy
 <span>def <span class="ident">builder</span></span>(<span>callback_id: str | Pattern, base_logger: logging.Logger | None = None) ‑> <a title="slack_bolt.workflows.step.async_step.AsyncWorkflowStepBuilder" href="#slack_bolt.workflows.step.async_step.AsyncWorkflowStepBuilder">AsyncWorkflowStepBuilder</a></span>
 </code></dt>
 <dd>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p></div>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p></div>
 </dd>
 </dl>
 </dd>
@@ -266,7 +263,8 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class AsyncWorkflowStepBuilder:
-    &#34;&#34;&#34;Steps from apps
+    &#34;&#34;&#34;Steps from apps.
+
     Refer to https://docs.slack.dev/legacy/legacy-steps-from-apps/ for details.
     &#34;&#34;&#34;
 
@@ -282,10 +280,9 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
         app_name: Optional[str] = None,
         base_logger: Optional[Logger] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         This builder is supposed to be used as decorator.
 
@@ -324,10 +321,9 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
         middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
         lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Registers a new edit listener with details.
 
@@ -377,10 +373,9 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
         middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
         lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Registers a new save listener with details.
 
@@ -430,10 +425,9 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
         middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
         lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Registers a new execute listener with details.
 
@@ -477,10 +471,9 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
         return _inner
 
     def build(self, base_logger: Optional[Logger] = None) -&gt; &#34;AsyncWorkflowStep&#34;:
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Constructs a WorkflowStep object. This method may raise an exception
         if the builder doesn&#39;t have enough configurations to build the object.
@@ -554,11 +547,10 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
                     raise ValueError(f&#34;Invalid middleware: {type(m)}&#34;)
         return _middleware</code></pre>
 </details>
-<div class="desc"><p>Steps from apps
-Refer to <a href="https://docs.slack.dev/legacy/legacy-steps-from-apps/">https://docs.slack.dev/legacy/legacy-steps-from-apps/</a> for details.</p>
-<h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
+<div class="desc"><p>Steps from apps.</p>
+<p>Refer to <a href="https://docs.slack.dev/legacy/legacy-steps-from-apps/">https://docs.slack.dev/legacy/legacy-steps-from-apps/</a> for details.</p>
+<p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>This builder is supposed to be used as decorator.</p>
 <pre><code>my_step = AsyncWorkflowStep.builder("my_step")
 @my_step.edit
@@ -575,8 +567,9 @@ app.step(my_step)
 <p>For further information about AsyncWorkflowStep specific function arguments
 such as <code>configure</code>, <code>update</code>, <code>complete</code>, and <code>fail</code>,
 refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.workflows.step.utilities" href="utilities/index.html">slack_bolt.workflows.step.utilities</a></code> API documents.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>callback_id</code></strong></dt>
 <dd>The callback_id for the workflow</dd>
 <dt><strong><code>app_name</code></strong></dt>
@@ -656,10 +649,9 @@ def to_listener_middleware(
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">def build(self, base_logger: Optional[Logger] = None) -&gt; &#34;AsyncWorkflowStep&#34;:
-    &#34;&#34;&#34;
-    Deprecated:
-        Steps from apps for legacy workflows are now deprecated.
-        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+    &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+    Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
     Constructs a WorkflowStep object. This method may raise an exception
     if the builder doesn&#39;t have enough configurations to build the object.
@@ -683,13 +675,13 @@ def to_listener_middleware(
         base_logger=base_logger,
     )</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>Constructs a WorkflowStep object. This method may raise an exception
 if the builder doesn't have enough configurations to build the object.</p>
-<h2 id="returns">Returns</h2>
-<p>An <code><a title="slack_bolt.workflows.step.async_step.AsyncWorkflowStep" href="#slack_bolt.workflows.step.async_step.AsyncWorkflowStep">AsyncWorkflowStep</a></code> object</p></div>
+<p>Returns
+-----=
+An <code><a title="slack_bolt.workflows.step.async_step.AsyncWorkflowStep" href="#slack_bolt.workflows.step.async_step.AsyncWorkflowStep">AsyncWorkflowStep</a></code> object</p></div>
 </dd>
 <dt id="slack_bolt.workflows.step.async_step.AsyncWorkflowStepBuilder.edit"><code class="name flex">
 <span>def <span class="ident">edit</span></span>(<span>self,<br>*args,<br>matchers: Callable[..., Awaitable[bool]] | <a title="slack_bolt.listener_matcher.async_listener_matcher.AsyncListenerMatcher" href="../../listener_matcher/async_listener_matcher.html#slack_bolt.listener_matcher.async_listener_matcher.AsyncListenerMatcher">AsyncListenerMatcher</a> | None = None,<br>middleware: Callable | <a title="slack_bolt.middleware.async_middleware.AsyncMiddleware" href="../../middleware/async_middleware.html#slack_bolt.middleware.async_middleware.AsyncMiddleware">AsyncMiddleware</a> | None = None,<br>lazy: List[Callable[..., Awaitable[None]]] | None = None)</span>
@@ -706,10 +698,9 @@ if the builder doesn't have enough configurations to build the object.</p>
     middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
     lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
 ):
-    &#34;&#34;&#34;
-    Deprecated:
-        Steps from apps for legacy workflows are now deprecated.
-        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+    &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+    Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
     Registers a new edit listener with details.
 
@@ -752,9 +743,8 @@ if the builder doesn't have enough configurations to build the object.</p>
 
     return _inner</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>Registers a new edit listener with details.</p>
 <p>You can use this method as decorator as well.</p>
 <pre><code>@my_step.edit
@@ -769,8 +759,9 @@ def edit_my_step(ack, configure):
 <p>For further information about AsyncWorkflowStep specific function arguments
 such as <code>configure</code>, <code>update</code>, <code>complete</code>, and <code>fail</code>,
 refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.workflows.step.utilities" href="utilities/index.html">slack_bolt.workflows.step.utilities</a></code> API documents.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>*args</code></strong></dt>
 <dd>This method can behave as either decorator or a method</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -796,10 +787,9 @@ refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.work
     middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
     lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
 ):
-    &#34;&#34;&#34;
-    Deprecated:
-        Steps from apps for legacy workflows are now deprecated.
-        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+    &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+    Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
     Registers a new execute listener with details.
 
@@ -842,9 +832,8 @@ refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.work
 
     return _inner</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>Registers a new execute listener with details.</p>
 <p>You can use this method as decorator as well.</p>
 <pre><code>@my_step.execute
@@ -859,8 +848,9 @@ def execute_my_step(step, complete, fail):
 <p>For further information about AsyncWorkflowStep specific function arguments
 such as <code>configure</code>, <code>update</code>, <code>complete</code>, and <code>fail</code>,
 refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.workflows.step.utilities" href="utilities/index.html">slack_bolt.workflows.step.utilities</a></code> API documents.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>*args</code></strong></dt>
 <dd>This method can behave as either decorator or a method</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -886,10 +876,9 @@ refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.work
     middleware: Optional[Union[Callable, AsyncMiddleware]] = None,
     lazy: Optional[List[Callable[..., Awaitable[None]]]] = None,
 ):
-    &#34;&#34;&#34;
-    Deprecated:
-        Steps from apps for legacy workflows are now deprecated.
-        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+    &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+    Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
     Registers a new save listener with details.
 
@@ -932,9 +921,8 @@ refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.work
 
     return _inner</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>Registers a new save listener with details.</p>
 <p>You can use this method as decorator as well.</p>
 <pre><code>@my_step.save
@@ -949,8 +937,9 @@ def save_my_step(ack, step, update):
 <p>For further information about AsyncWorkflowStep specific function arguments
 such as <code>configure</code>, <code>update</code>, <code>complete</code>, and <code>fail</code>,
 refer to the <code>async</code> prefixed ones in <code><a title="slack_bolt.workflows.step.utilities" href="utilities/index.html">slack_bolt.workflows.step.utilities</a></code> API documents.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>*args</code></strong></dt>
 <dd>This method can behave as either decorator or a method</dd>
 <dt><strong><code>matchers</code></strong></dt>
