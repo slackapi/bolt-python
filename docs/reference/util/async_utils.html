@@ -54,6 +54,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">def create_async_web_client(token: Optional[str] = None, logger: Optional[Logger] = None) -&gt; AsyncWebClient:
     return AsyncWebClient(
+        base_url=os.environ.get(&#34;SLACK_API_URL&#34;) or AsyncWebClient.BASE_URL,
         token=token,
         logger=logger,
         user_agent_prefix=f&#34;Bolt-Async/{bolt_version}&#34;,

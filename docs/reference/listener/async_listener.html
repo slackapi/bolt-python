@@ -175,15 +175,17 @@ el.replaceWith(d);
     )</code></pre>
 </details>
 <div class="desc"><p>Runs all the registered middleware and then run the listener function.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>request</code></strong></dt>
 <dd>The incoming request</dd>
 <dt><strong><code>response</code></strong></dt>
 <dd>The current response</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>The processed response</p></div>
+<p>Returns
+-----=
+The processed response</p></div>
 </dd>
 </dl>
 </dd>
@@ -429,15 +431,17 @@ async def run_ack_function(self, *, request: AsyncBoltRequest, response: BoltRes
     raise NotImplementedError()</code></pre>
 </details>
 <div class="desc"><p>Runs all the registered middleware and then run the listener function.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>request</code></strong></dt>
 <dd>The incoming request</dd>
 <dt><strong><code>response</code></strong></dt>
 <dd>The current response</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>The processed response</p></div>
+<p>Returns
+-----=
+The processed response</p></div>
 </dd>
 <dt id="slack_bolt.listener.async_listener.AsyncListener.run_async_middleware"><code class="name flex">
 <span>async def <span class="ident">run_async_middleware</span></span>(<span>self,<br>*,<br>req: <a title="slack_bolt.request.async_request.AsyncBoltRequest" href="../request/async_request.html#slack_bolt.request.async_request.AsyncBoltRequest">AsyncBoltRequest</a>,<br>resp: <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a>) ‑> Tuple[<a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None, bool]</span>
@@ -475,15 +479,17 @@ async def run_ack_function(self, *, request: AsyncBoltRequest, response: BoltRes
     return (resp, False)</code></pre>
 </details>
 <div class="desc"><p>Runs an async middleware.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>req</code></strong></dt>
 <dd>The incoming request</dd>
 <dt><strong><code>resp</code></strong></dt>
 <dd>The current response</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>A tuple of the processed response and a flag indicating termination</p></div>
+<p>Returns
+-----=
+A tuple of the processed response and a flag indicating termination</p></div>
 </dd>
 </dl>
 </dd>

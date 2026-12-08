@@ -129,6 +129,10 @@ Middleware is the project's preferred approach for cross-cutting concerns. Befor
 
 The core package depends ONLY on `slack_sdk` (defined in `pyproject.toml`). Never add runtime dependencies to `pyproject.toml`. Additional dependencies go in the appropriate `requirements/*.txt` file.
 
+### Generated Reference Docs
+
+Never edit `docs/reference/` by hand. pdoc generates it from the docstrings in `slack_bolt/` with `./scripts/generate_api_docs.sh` during a release. Change the docstrings and leave the regeneration to the release commit.
+
 ## Architecture
 
 ### Request Processing Pipeline
@@ -214,7 +218,7 @@ The core package has a **single required runtime dependency**: `slack_sdk` (defi
 
 When adding a new dependency: add it to the appropriate `requirements/*.txt` file with version constraints, never to `pyproject.toml` `dependencies` (unless it's a core runtime dep, which is very rare).
 
-Before adding, bumping, pinning, or reviewing any dependency in `requirements/*.txt` -- whether a Dependabot PR or a manual edit -- follow the `managing-dependencies` skill in `.claude/skills/`. It defines the layout and `python_version` marker conventions that keep one set of pins working across the full CPython 3.7--3.14 matrix.
+Before adding, bumping, pinning, or reviewing any dependency in `requirements/*.txt` -- whether a Dependabot PR or a manual edit -- follow the `managing-dependencies` skill in `.claude/skills/`. It defines the layout and `python_version` marker conventions that keep one set of pins working across the full CPython 3.7--3.15 matrix.
 
 ## Test Organization and CI
 
@@ -236,13 +240,13 @@ GitHub Actions (`.github/workflows/ci-build.yml`) runs on every push to `main` a
 
 - **Lint** -- `./scripts/lint.sh` on latest Python
 - **Typecheck** -- `./scripts/run_mypy.sh` on latest Python
-- **Unit tests** -- full test suite across Python 3.7--3.14 matrix
+- **Unit tests** -- full test suite across Python 3.7--3.15 matrix
 - **Code coverage** -- uploaded to Codecov
 
 ## PR and Commit Guidelines
 
 - PRs target the `main` branch
 - You MUST run `./scripts/install_all_and_run_tests.sh` before submitting
-- PR template (`.github/pull_request_template.md`) requires: Summary, Testing steps, Category checkboxes (`App`, `AsyncApp`, Adapters, Docs, Others)
+- PR template (`.github/PULL_REQUEST_TEMPLATE.md`) requires: Summary, Testing steps, Category checkboxes (`App`, `AsyncApp`, Adapters, Docs, Others)
 - Requirements: CLA signed, test suite passes, code review approval
 - Commits should be atomic with descriptive messages. Reference related issue numbers.
