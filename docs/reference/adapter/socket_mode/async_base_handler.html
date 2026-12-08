@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="generator" content="pdoc3 0.11.6">
 <title>slack_bolt.adapter.socket_mode.async_base_handler API documentation</title>
-<meta name="description" content="The base class of asyncio-based Socket Mode client implementation">
+<meta name="description" content="The base class of asyncio-based Socket Mode client implementation.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
@@ -36,7 +36,7 @@ el.replaceWith(d);
 <h1 class="title">Module <code>slack_bolt.adapter.socket_mode.async_base_handler</code></h1>
 </header>
 <section id="section-intro">
-<p>The base class of asyncio-based Socket Mode client implementation</p>
+<p>The base class of asyncio-based Socket Mode client implementation.</p>
 </section>
 <section>
 </section>
@@ -69,20 +69,20 @@ el.replaceWith(d);
         raise NotImplementedError()
 
     async def connect_async(self):
-        &#34;&#34;&#34;Establishes a new connection with the Socket Mode server&#34;&#34;&#34;
+        &#34;&#34;&#34;Establishes a new connection with the Socket Mode server.&#34;&#34;&#34;
         await self.client.connect()
 
     async def disconnect_async(self):
-        &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server&#34;&#34;&#34;
+        &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server.&#34;&#34;&#34;
         await self.client.disconnect()
 
     async def close_async(self):
-        &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up&#34;&#34;&#34;
+        &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up.&#34;&#34;&#34;
         await self.client.close()
 
     async def start_async(self):
-        &#34;&#34;&#34;Establishes a new connection and then starts infinite sleep
-        to prevent the termination of this process.
+        &#34;&#34;&#34;Establishes a new connection and then starts infinite sleep to prevent the termination of this process.
+
         If you don&#39;t want to have the sleep, use `#connect()` method instead.
         &#34;&#34;&#34;
         await self.connect_async()
@@ -122,10 +122,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def close_async(self):
-    &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up&#34;&#34;&#34;
+    &#34;&#34;&#34;Disconnects from the Socket Mode server and cleans the resources this instance holds up.&#34;&#34;&#34;
     await self.client.close()</code></pre>
 </details>
-<div class="desc"><p>Disconnects from the Socket Mode server and cleans the resources this instance holds up</p></div>
+<div class="desc"><p>Disconnects from the Socket Mode server and cleans the resources this instance holds up.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.async_base_handler.AsyncBaseSocketModeHandler.connect_async"><code class="name flex">
 <span>async def <span class="ident">connect_async</span></span>(<span>self)</span>
@@ -136,10 +136,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def connect_async(self):
-    &#34;&#34;&#34;Establishes a new connection with the Socket Mode server&#34;&#34;&#34;
+    &#34;&#34;&#34;Establishes a new connection with the Socket Mode server.&#34;&#34;&#34;
     await self.client.connect()</code></pre>
 </details>
-<div class="desc"><p>Establishes a new connection with the Socket Mode server</p></div>
+<div class="desc"><p>Establishes a new connection with the Socket Mode server.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.async_base_handler.AsyncBaseSocketModeHandler.disconnect_async"><code class="name flex">
 <span>async def <span class="ident">disconnect_async</span></span>(<span>self)</span>
@@ -150,10 +150,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def disconnect_async(self):
-    &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server&#34;&#34;&#34;
+    &#34;&#34;&#34;Disconnects the current WebSocket connection with the Socket Mode server.&#34;&#34;&#34;
     await self.client.disconnect()</code></pre>
 </details>
-<div class="desc"><p>Disconnects the current WebSocket connection with the Socket Mode server</p></div>
+<div class="desc"><p>Disconnects the current WebSocket connection with the Socket Mode server.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.socket_mode.async_base_handler.AsyncBaseSocketModeHandler.handle"><code class="name flex">
 <span>async def <span class="ident">handle</span></span>(<span>self,<br>client: slack_sdk.socket_mode.async_client.AsyncBaseSocketModeClient,<br>req: slack_sdk.socket_mode.request.SocketModeRequest) ‑> None</span>
@@ -173,8 +173,9 @@ el.replaceWith(d);
     raise NotImplementedError()</code></pre>
 </details>
 <div class="desc"><p>Handles Socket Mode envelope requests through a WebSocket connection.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>this Socket Mode client instance</dd>
 <dt><strong><code>req</code></strong></dt>
@@ -190,8 +191,8 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def start_async(self):
-    &#34;&#34;&#34;Establishes a new connection and then starts infinite sleep
-    to prevent the termination of this process.
+    &#34;&#34;&#34;Establishes a new connection and then starts infinite sleep to prevent the termination of this process.
+
     If you don&#39;t want to have the sleep, use `#connect()` method instead.
     &#34;&#34;&#34;
     await self.connect_async()
@@ -201,9 +202,8 @@ el.replaceWith(d);
         self.app.logger.info(get_boot_message())
     await asyncio.sleep(float(&#34;inf&#34;))</code></pre>
 </details>
-<div class="desc"><p>Establishes a new connection and then starts infinite sleep
-to prevent the termination of this process.
-If you don't want to have the sleep, use <code>#connect()</code> method instead.</p></div>
+<div class="desc"><p>Establishes a new connection and then starts infinite sleep to prevent the termination of this process.</p>
+<p>If you don't want to have the sleep, use <code>#connect()</code> method instead.</p></div>
 </dd>
 </dl>
 </dd>

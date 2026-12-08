@@ -70,6 +70,7 @@ el.replaceWith(d);
         host: Optional[str] = None,
     ):
         &#34;&#34;&#34;Standalone AIOHTTP Web Server.
+
         Refer to https://docs.aiohttp.org/en/stable/web.html for details of AIOHTTP.
 
         Args:
@@ -132,10 +133,11 @@ el.replaceWith(d);
         _host = host if host is not None else self.host
         web.run_app(self.web_app, host=_host, port=self.port)</code></pre>
 </details>
-<div class="desc"><p>Standalone AIOHTTP Web Server.
-Refer to <a href="https://docs.aiohttp.org/en/stable/web.html">https://docs.aiohttp.org/en/stable/web.html</a> for details of AIOHTTP.</p>
-<h2 id="args">Args</h2>
+<div class="desc"><p>Standalone AIOHTTP Web Server.</p>
+<p>Refer to <a href="https://docs.aiohttp.org/en/stable/web.html">https://docs.aiohttp.org/en/stable/web.html</a> for details of AIOHTTP.</p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>port</code></strong></dt>
 <dd>The port to listen on</dd>
 <dt><strong><code>path</code></strong></dt>

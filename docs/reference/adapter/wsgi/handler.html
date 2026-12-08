@@ -58,6 +58,7 @@ el.replaceWith(d);
 <pre><code class="python">class SlackRequestHandler:
     def __init__(self, app: App, path: str = &#34;/slack/events&#34;):
         &#34;&#34;&#34;Setup Bolt as a WSGI web framework, this will make your application compatible with WSGI web servers.
+
         This can be used for production deployments.
 
         With the default settings, `http://localhost:3000/slack/events`
@@ -132,8 +133,8 @@ el.replaceWith(d);
         start_response(response.status, response.get_headers())
         return response.get_body()</code></pre>
 </details>
-<div class="desc"><p>Setup Bolt as a WSGI web framework, this will make your application compatible with WSGI web servers.
-This can be used for production deployments.</p>
+<div class="desc"><p>Setup Bolt as a WSGI web framework, this will make your application compatible with WSGI web servers.</p>
+<p>This can be used for production deployments.</p>
 <p>With the default settings, <code>http://localhost:3000/slack/events</code>
 Run Bolt with <a href="https://gunicorn.org/">gunicorn</a></p>
 <h1 id="python">Python</h1>
@@ -148,8 +149,9 @@ export SLACK_BOT_TOKEN=xoxb-***
 
 gunicorn app:api -b 0.0.0.0:3000 --log-level debug
 </code></pre>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>app</code></strong></dt>
 <dd>Your bolt application</dd>
 <dt><strong><code>path</code></strong></dt>
