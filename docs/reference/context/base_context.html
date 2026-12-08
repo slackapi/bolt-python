@@ -136,6 +136,7 @@ el.replaceWith(d);
     @property
     def actor_enterprise_id(self) -&gt; Optional[str]:
         &#34;&#34;&#34;The action&#39;s actor&#39;s Enterprise Grid organization ID.
+
         Note that this property is especially useful for handling events in Slack Connect channels.
         That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
         &#34;&#34;&#34;
@@ -144,6 +145,7 @@ el.replaceWith(d);
     @property
     def actor_team_id(self) -&gt; Optional[str]:
         &#34;&#34;&#34;The action&#39;s actor&#39;s workspace ID.
+
         Note that this property is especially useful for handling events in Slack Connect channels.
         That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
         &#34;&#34;&#34;
@@ -152,6 +154,7 @@ el.replaceWith(d);
     @property
     def actor_user_id(self) -&gt; Optional[str]:
         &#34;&#34;&#34;The action&#39;s actor&#39;s user ID.
+
         Note that this property is especially useful for handling events in Slack Connect channels.
         That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
         &#34;&#34;&#34;
@@ -174,12 +177,13 @@ el.replaceWith(d);
 
     @property
     def matches(self) -&gt; Optional[Tuple]:
-        &#34;&#34;&#34;Returns all the matched parts in message listener&#39;s regexp&#34;&#34;&#34;
+        &#34;&#34;&#34;Returns all the matched parts in message listener&#39;s regexp.&#34;&#34;&#34;
         return self.get(&#34;matches&#34;)
 
     @property
     def function_execution_id(self) -&gt; Optional[str]:
         &#34;&#34;&#34;The `function_execution_id` associated with this request.
+
         Only available for `function_executed` and interactivity events scoped to a custom step.
         &#34;&#34;&#34;
         return self.get(&#34;function_execution_id&#34;)
@@ -187,6 +191,7 @@ el.replaceWith(d);
     @property
     def inputs(self) -&gt; Optional[Dict[str, Any]]:
         &#34;&#34;&#34;The `inputs` associated with this request.
+
         Only available for `function_executed` and interactivity events scoped to a custom step.
         &#34;&#34;&#34;
         return self.get(&#34;inputs&#34;)
@@ -201,6 +206,7 @@ el.replaceWith(d);
     @property
     def function_bot_access_token(self) -&gt; Optional[str]:
         &#34;&#34;&#34;The bot token resolved for this function request.
+
         Only available for `function_executed` and interactivity events scoped to a custom step.
         &#34;&#34;&#34;
         return self.get(&#34;function_bot_access_token&#34;)
@@ -274,13 +280,14 @@ el.replaceWith(d);
 <pre><code class="python">@property
 def actor_enterprise_id(self) -&gt; Optional[str]:
     &#34;&#34;&#34;The action&#39;s actor&#39;s Enterprise Grid organization ID.
+
     Note that this property is especially useful for handling events in Slack Connect channels.
     That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
     &#34;&#34;&#34;
     return self.get(&#34;actor_enterprise_id&#34;)</code></pre>
 </details>
-<div class="desc"><p>The action's actor's Enterprise Grid organization ID.
-Note that this property is especially useful for handling events in Slack Connect channels.
+<div class="desc"><p>The action's actor's Enterprise Grid organization ID.</p>
+<p>Note that this property is especially useful for handling events in Slack Connect channels.
 That being said, it's not guaranteed to have a valid ID for all events due to server-side inconsistency.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.actor_team_id"><code class="name">prop <span class="ident">actor_team_id</span> : str | None</code></dt>
@@ -292,13 +299,14 @@ That being said, it's not guaranteed to have a valid ID for all events due to se
 <pre><code class="python">@property
 def actor_team_id(self) -&gt; Optional[str]:
     &#34;&#34;&#34;The action&#39;s actor&#39;s workspace ID.
+
     Note that this property is especially useful for handling events in Slack Connect channels.
     That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
     &#34;&#34;&#34;
     return self.get(&#34;actor_team_id&#34;)</code></pre>
 </details>
-<div class="desc"><p>The action's actor's workspace ID.
-Note that this property is especially useful for handling events in Slack Connect channels.
+<div class="desc"><p>The action's actor's workspace ID.</p>
+<p>Note that this property is especially useful for handling events in Slack Connect channels.
 That being said, it's not guaranteed to have a valid ID for all events due to server-side inconsistency.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.actor_user_id"><code class="name">prop <span class="ident">actor_user_id</span> : str | None</code></dt>
@@ -310,13 +318,14 @@ That being said, it's not guaranteed to have a valid ID for all events due to se
 <pre><code class="python">@property
 def actor_user_id(self) -&gt; Optional[str]:
     &#34;&#34;&#34;The action&#39;s actor&#39;s user ID.
+
     Note that this property is especially useful for handling events in Slack Connect channels.
     That being said, it&#39;s not guaranteed to have a valid ID for all events due to server-side inconsistency.
     &#34;&#34;&#34;
     return self.get(&#34;actor_user_id&#34;)</code></pre>
 </details>
-<div class="desc"><p>The action's actor's user ID.
-Note that this property is especially useful for handling events in Slack Connect channels.
+<div class="desc"><p>The action's actor's user ID.</p>
+<p>Note that this property is especially useful for handling events in Slack Connect channels.
 That being said, it's not guaranteed to have a valid ID for all events due to server-side inconsistency.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.authorize_result"><code class="name">prop <span class="ident">authorize_result</span> : <a title="slack_bolt.authorization.authorize_result.AuthorizeResult" href="../authorization/authorize_result.html#slack_bolt.authorization.authorize_result.AuthorizeResult">AuthorizeResult</a> | None</code></dt>
@@ -406,12 +415,13 @@ def enterprise_id(self) -&gt; Optional[str]:
 <pre><code class="python">@property
 def function_bot_access_token(self) -&gt; Optional[str]:
     &#34;&#34;&#34;The bot token resolved for this function request.
+
     Only available for `function_executed` and interactivity events scoped to a custom step.
     &#34;&#34;&#34;
     return self.get(&#34;function_bot_access_token&#34;)</code></pre>
 </details>
-<div class="desc"><p>The bot token resolved for this function request.
-Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
+<div class="desc"><p>The bot token resolved for this function request.</p>
+<p>Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.function_execution_id"><code class="name">prop <span class="ident">function_execution_id</span> : str | None</code></dt>
 <dd>
@@ -422,12 +432,13 @@ Only available for <code>function_executed</code> and interactivity events scope
 <pre><code class="python">@property
 def function_execution_id(self) -&gt; Optional[str]:
     &#34;&#34;&#34;The `function_execution_id` associated with this request.
+
     Only available for `function_executed` and interactivity events scoped to a custom step.
     &#34;&#34;&#34;
     return self.get(&#34;function_execution_id&#34;)</code></pre>
 </details>
-<div class="desc"><p>The <code>function_execution_id</code> associated with this request.
-Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
+<div class="desc"><p>The <code>function_execution_id</code> associated with this request.</p>
+<p>Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.inputs"><code class="name">prop <span class="ident">inputs</span> : Dict[str, Any] | None</code></dt>
 <dd>
@@ -438,12 +449,13 @@ Only available for <code>function_executed</code> and interactivity events scope
 <pre><code class="python">@property
 def inputs(self) -&gt; Optional[Dict[str, Any]]:
     &#34;&#34;&#34;The `inputs` associated with this request.
+
     Only available for `function_executed` and interactivity events scoped to a custom step.
     &#34;&#34;&#34;
     return self.get(&#34;inputs&#34;)</code></pre>
 </details>
-<div class="desc"><p>The <code>inputs</code> associated with this request.
-Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
+<div class="desc"><p>The <code>inputs</code> associated with this request.</p>
+<p>Only available for <code>function_executed</code> and interactivity events scoped to a custom step.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.is_enterprise_install"><code class="name">prop <span class="ident">is_enterprise_install</span> : bool | None</code></dt>
 <dd>
@@ -479,10 +491,10 @@ def logger(self) -&gt; Logger:
 </summary>
 <pre><code class="python">@property
 def matches(self) -&gt; Optional[Tuple]:
-    &#34;&#34;&#34;Returns all the matched parts in message listener&#39;s regexp&#34;&#34;&#34;
+    &#34;&#34;&#34;Returns all the matched parts in message listener&#39;s regexp.&#34;&#34;&#34;
     return self.get(&#34;matches&#34;)</code></pre>
 </details>
-<div class="desc"><p>Returns all the matched parts in message listener's regexp</p></div>
+<div class="desc"><p>Returns all the matched parts in message listener's regexp.</p></div>
 </dd>
 <dt id="slack_bolt.context.base_context.BaseContext.response_url"><code class="name">prop <span class="ident">response_url</span> : str | None</code></dt>
 <dd>
