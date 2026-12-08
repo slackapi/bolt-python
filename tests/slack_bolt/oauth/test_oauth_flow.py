@@ -44,6 +44,19 @@ class TestOAuthFlow:
         assert oauth_flow.logger is not None
         assert oauth_flow.client is not None
 
+    def test_instantiation_slack_api_url_env(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        oauth_flow = OAuthFlow(
+            settings=OAuthSettings(
+                client_id="111.222",
+                client_secret="xxx",
+                scopes=["chat:write", "commands"],
+                installation_store=FileInstallationStore(),
+                state_store=FileOAuthStateStore(expiration_seconds=120),
+            )
+        )
+        assert oauth_flow.client.base_url == "https://qa.slack.com/api/"
+
     def test_handle_installation_default(self):
         oauth_flow = OAuthFlow(
             settings=OAuthSettings(

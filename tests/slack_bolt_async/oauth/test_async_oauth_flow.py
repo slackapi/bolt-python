@@ -61,6 +61,21 @@ class TestAsyncOAuthFlow:
         assert oauth_flow.client is not None
 
     @pytest.mark.asyncio
+    async def test_instantiation_slack_api_url_env(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        oauth_flow = AsyncOAuthFlow(
+            settings=AsyncOAuthSettings(
+                client_id="111.222",
+                client_secret="xxx",
+                scopes=["chat:write", "commands"],
+                user_scopes=["search:read"],
+                installation_store=FileInstallationStore(),
+                state_store=FileOAuthStateStore(expiration_seconds=120),
+            )
+        )
+        assert oauth_flow.client.base_url == "https://qa.slack.com/api/"
+
+    @pytest.mark.asyncio
     async def test_scopes_as_str(self):
         settings = AsyncOAuthSettings(
             client_id="111.222",
