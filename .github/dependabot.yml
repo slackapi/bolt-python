@@ -24,3 +24,9 @@ updates:
       default-days: 7
       exclude:
         - "slackapi/*"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7

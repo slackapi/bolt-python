@@ -16,4 +16,6 @@ pdoc slack_bolt --html -o docs/reference
 cp -R docs/reference/slack_bolt/* docs/reference/
 rm -rf docs/reference/slack_bolt
 
-open docs/reference/index.html
+if [ -z "${CI:-}" ]; then
+  open docs/reference/index.html
+fi
