@@ -1,0 +1,11 @@
+{
+  "name": "bolt-python",
+  "version": "1.31.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
+  }
+}
