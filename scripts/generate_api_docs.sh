@@ -12,7 +12,7 @@ pip install -U pdoc3
 pip install .
 rm -rf docs/reference
 
-pdoc slack_bolt --html -o docs/reference
+HOME="\$HOME" pdoc slack_bolt --html -o docs/reference
 cp -R docs/reference/slack_bolt/* docs/reference/
 rm -rf docs/reference/slack_bolt
 
