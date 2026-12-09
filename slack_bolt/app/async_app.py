@@ -179,7 +179,8 @@ class AsyncApp:
                 the built-in handler, which pints warning logs and returns 404 to Slack (Default: False)
             signing_secret: The Signing Secret value used for verifying requests from Slack.
             token: The bot/user access token required only for single-workspace app.
-            client: The singleton `slack_sdk.web.async_client.AsyncWebClient` instance for this app.
+            client: The singleton `slack_sdk.web.async_client.AsyncWebClient` instance for this app. When absent,
+                the created client's `base_url` defaults to the `SLACK_API_URL` environment variable if set.
             before_authorize: A global middleware that can be executed right before authorize function
             authorize: The function to authorize an incoming request from Slack
                 by checking if there is a team/user in the installation data.
@@ -323,6 +324,12 @@ class AsyncApp:
                 self._async_oauth_flow._async_client = self._async_client
             if self._async_authorize is None:
                 self._async_authorize = self._async_oauth_flow.settings.authorize
+                if (
+                    isinstance(self._async_authorize, AsyncInstallationStoreAuthorize)
+                    and self._async_authorize.token_rotator is not None
+                ):
+                    # AsyncOAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._async_authorize.token_rotator.client = self._async_client
         elif oauth_settings is not None:
             if not isinstance(oauth_settings, AsyncOAuthSettings):
                 raise BoltError(error_oauth_settings_invalid_type_async())
@@ -340,6 +347,12 @@ class AsyncApp:
             self._async_oauth_flow = AsyncOAuthFlow(client=self._async_client, logger=self.logger, settings=oauth_settings)
             if self._async_authorize is None:
                 self._async_authorize = self._async_oauth_flow.settings.authorize
+                if (
+                    isinstance(self._async_authorize, AsyncInstallationStoreAuthorize)
+                    and self._async_authorize.token_rotator is not None
+                ):
+                    # AsyncOAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._async_authorize.token_rotator.client = self._async_client
             self._async_authorize.token_rotation_expiration_minutes = oauth_settings.token_rotation_expiration_minutes  # type: ignore[attr-defined] # noqa: E501
 
         if (self._async_installation_store is not None or self._async_authorize is not None) and self._token is not None:

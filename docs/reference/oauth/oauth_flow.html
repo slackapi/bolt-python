@@ -159,7 +159,7 @@ el.replaceWith(d);
             else SQLite3OAuthStateStore(database=database, expiration_seconds=state_expiration_seconds, logger=logger)
         )
         return OAuthFlow(
-            client=client or WebClient(),
+            client=client,
             logger=logger,
             settings=OAuthSettings(
                 # OAuth flow parameters/credentials
@@ -398,8 +398,9 @@ el.replaceWith(d);
         self.settings.installation_store.save(installation)</code></pre>
 </details>
 <div class="desc"><p>The module to run the Slack app installation flow (OAuth flow).</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>The <code>slack_sdk.web.WebClient</code> instance.</dd>
 <dt><strong><code>logger</code></strong></dt>

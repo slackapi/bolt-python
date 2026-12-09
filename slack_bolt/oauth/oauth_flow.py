@@ -129,7 +129,7 @@ class OAuthFlow:
             else SQLite3OAuthStateStore(database=database, expiration_seconds=state_expiration_seconds, logger=logger)
         )
         return OAuthFlow(
-            client=client or WebClient(),
+            client=client,
             logger=logger,
             settings=OAuthSettings(
                 # OAuth flow parameters/credentials

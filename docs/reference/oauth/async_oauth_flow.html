@@ -144,6 +144,7 @@ el.replaceWith(d);
         installation_store_bot_only: bool = False,
         client: Optional[AsyncWebClient] = None,
         logger: Optional[Logger] = None,
+        token_rotation_expiration_minutes: int = 120,
     ) -&gt; &#34;AsyncOAuthFlow&#34;:
 
         client_id = client_id or os.environ[&#34;SLACK_CLIENT_ID&#34;]  # required
@@ -162,7 +163,7 @@ el.replaceWith(d);
             else SQLite3OAuthStateStore(database=database, expiration_seconds=state_expiration_seconds, logger=logger)
         )
         return AsyncOAuthFlow(
-            client=client or AsyncWebClient(),
+            client=client,
             logger=logger,
             settings=AsyncOAuthSettings(
                 # OAuth flow parameters/credentials
@@ -181,6 +182,7 @@ el.replaceWith(d);
                 # Installation Management
                 installation_store=installation_store,
                 installation_store_bot_only=installation_store_bot_only,
+                token_rotation_expiration_minutes=token_rotation_expiration_minutes,
                 # state parameter related configurations
                 state_store=state_store,
                 state_cookie_name=state_cookie_name,
@@ -399,8 +401,9 @@ el.replaceWith(d);
         await self.settings.installation_store.async_save(installation)</code></pre>
 </details>
 <div class="desc"><p>The module to run the Slack app installation flow (OAuth flow).</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>The <code>slack_sdk.web.async_client.AsyncWebClient</code> instance.</dd>
 <dt><strong><code>logger</code></strong></dt>
@@ -442,7 +445,7 @@ el.replaceWith(d);
 <h3>Static methods</h3>
 <dl>
 <dt id="slack_bolt.oauth.async_oauth_flow.AsyncOAuthFlow.sqlite3"><code class="name flex">
-<span>def <span class="ident">sqlite3</span></span>(<span>database: str,<br>authorization_url: str | None = None,<br>client_id: str | None = None,<br>client_secret: str | None = None,<br>scopes: Sequence[str] | None = None,<br>user_scopes: Sequence[str] | None = None,<br>redirect_uri: str | None = None,<br>install_path: str | None = None,<br>redirect_uri_path: str | None = None,<br>callback_options: <a title="slack_bolt.oauth.async_callback_options.AsyncCallbackOptions" href="async_callback_options.html#slack_bolt.oauth.async_callback_options.AsyncCallbackOptions">AsyncCallbackOptions</a> | None = None,<br>success_url: str | None = None,<br>failure_url: str | None = None,<br>state_cookie_name: str = 'slack-app-oauth-state',<br>state_expiration_seconds: int = 600,<br>installation_store_bot_only: bool = False,<br>client: slack_sdk.web.async_client.AsyncWebClient | None = None,<br>logger: logging.Logger | None = None) ‑> <a title="slack_bolt.oauth.async_oauth_flow.AsyncOAuthFlow" href="#slack_bolt.oauth.async_oauth_flow.AsyncOAuthFlow">AsyncOAuthFlow</a></span>
+<span>def <span class="ident">sqlite3</span></span>(<span>database: str,<br>authorization_url: str | None = None,<br>client_id: str | None = None,<br>client_secret: str | None = None,<br>scopes: Sequence[str] | None = None,<br>user_scopes: Sequence[str] | None = None,<br>redirect_uri: str | None = None,<br>install_path: str | None = None,<br>redirect_uri_path: str | None = None,<br>callback_options: <a title="slack_bolt.oauth.async_callback_options.AsyncCallbackOptions" href="async_callback_options.html#slack_bolt.oauth.async_callback_options.AsyncCallbackOptions">AsyncCallbackOptions</a> | None = None,<br>success_url: str | None = None,<br>failure_url: str | None = None,<br>state_cookie_name: str = 'slack-app-oauth-state',<br>state_expiration_seconds: int = 600,<br>installation_store_bot_only: bool = False,<br>client: slack_sdk.web.async_client.AsyncWebClient | None = None,<br>logger: logging.Logger | None = None,<br>token_rotation_expiration_minutes: int = 120) ‑> <a title="slack_bolt.oauth.async_oauth_flow.AsyncOAuthFlow" href="#slack_bolt.oauth.async_oauth_flow.AsyncOAuthFlow">AsyncOAuthFlow</a></span>
 </code></dt>
 <dd>
 <div class="desc"></div>

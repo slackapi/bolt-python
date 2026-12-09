@@ -152,7 +152,8 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
             signing_secret: The Signing Secret value used for verifying requests from Slack.
             token: The bot/user access token required only for single-workspace app.
             token_verification_enabled: Verifies the validity of the given token if True.
-            client: The singleton `slack_sdk.WebClient` instance for this app.
+            client: The singleton `slack_sdk.WebClient` instance for this app. When absent, the created client&#39;s
+                `base_url` defaults to the `SLACK_API_URL` environment variable if set.
             before_authorize: A global middleware that can be executed right before authorize function
             authorize: The function to authorize an incoming request from Slack
                 by checking if there is a team/user in the installation data.
@@ -188,6 +189,10 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
                 be used.
             assistant_thread_context_store: Custom AssistantThreadContext store (Default: the built-in implementation,
                 which uses a parent message&#39;s metadata to store the latest context)
+            attaching_conversation_kwargs_enabled: False if you would like to disable the built-in
+                middleware (Default: True). `AttachingConversationKwargs` is a built-in middleware that attaches
+                conversation-specific listener arguments (such as `say`, `set_status`, `say_stream`, and
+                `set_suggested_prompts`) for assistant thread and direct message events.
         &#34;&#34;&#34;
         if signing_secret is None:
             signing_secret = os.environ.get(&#34;SLACK_SIGNING_SECRET&#34;, &#34;&#34;)
@@ -292,6 +297,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
                 self._oauth_flow._client = self._client
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app&#39;s one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
         elif oauth_settings is not None:
             installation_store = select_consistent_installation_store(
                 client_id=oauth_settings.client_id,
@@ -305,6 +313,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
             self._oauth_flow = OAuthFlow(client=self.client, logger=self.logger, settings=oauth_settings)
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app&#39;s one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
             self._authorize.token_rotation_expiration_minutes = oauth_settings.token_rotation_expiration_minutes  # type: ignore[attr-defined] # noqa: E501
 
         if (self._installation_store is not None or self._authorize is not None) and self._token is not None:
@@ -449,7 +460,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
 
     @property
     def name(self) -&gt; str:
-        &#34;&#34;&#34;The name of this app (default: the filename)&#34;&#34;&#34;
+        &#34;&#34;&#34;The name of this app (default: the filename).&#34;&#34;&#34;
         return self._name
 
     @property
@@ -570,7 +581,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
                     # run all the middleware attached to this listener first
                     middleware_resp, next_was_not_called = listener.run_middleware(
                         req=req, resp=resp  # type: ignore[arg-type]
-                    )
+                    )  # fmt: skip
                     if next_was_not_called:
                         if middleware_resp is not None:
                             if self._framework_logger.level &lt;= logging.DEBUG:
@@ -634,11 +645,13 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
     def use(self, *args) -&gt; Optional[Callable]:
         &#34;&#34;&#34;Registers a new global middleware to this app. This method can be used as either a decorator or a method.
 
-        Refer to `App#middleware()` method&#39;s docstring for details.&#34;&#34;&#34;
+        Refer to `App#middleware()` method&#39;s docstring for details.
+        &#34;&#34;&#34;
         return self.middleware(*args)
 
     def middleware(self, *args) -&gt; Optional[Callable]:
         &#34;&#34;&#34;Registers a new middleware to this app.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -693,10 +706,10 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         save: Optional[Union[Callable[..., Optional[BoltResponse]], Listener, Sequence[Callable]]] = None,
         execute: Optional[Union[Callable[..., Optional[BoltResponse]], Listener, Sequence[Callable]]] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: register a new step from app listener.
+
+        Steps from apps for legacy workflows are now deprecated.
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Registers a new step from app listener.
 
@@ -838,6 +851,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new message event listener. This method can be used as either a decorator or a method.
+
         Check the `App#event` method&#39;s docstring for details.
 
             # Use this method as a decorator
@@ -900,6 +914,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         ack_timeout: int = 3,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new Function listener.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -924,8 +939,12 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
                 Only when all the matchers return True, the listener function can be invoked.
             middleware: A list of lister middleware functions.
                 Only when all the middleware call `next()` method, the listener function can be invoked.
+            auto_acknowledge: Whether Bolt automatically acknowledges the function execution event on the
+                listener&#39;s behalf. When False, your listener must call `ack()` itself within `ack_timeout`
+                seconds (Default: True).
+            ack_timeout: The number of seconds to wait for the listener to call `ack()`.
+                Only takes effect when `auto_acknowledge` is False (Default: 3).
         &#34;&#34;&#34;
-
         if auto_acknowledge is True:
             if ack_timeout != 3:
                 self._framework_logger.warning(warning_ack_timeout_has_no_effect(callback_id, ack_timeout))
@@ -950,6 +969,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new slash command listener.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -991,6 +1011,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new shortcut listener.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -1105,6 +1126,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `block_actions` action listener.
+
         Refer to https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/ for details.
         &#34;&#34;&#34;
 
@@ -1122,7 +1144,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `interactive_message` action listener.
-        Refer to https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/ for details.&#34;&#34;&#34;
+
+        Refer to https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/ for details.
+        &#34;&#34;&#34;
 
         def __call__(*args, **kwargs):
             functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1138,7 +1162,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `dialog_submission` listener.
-        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+        &#34;&#34;&#34;
 
         def __call__(*args, **kwargs):
             functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1154,7 +1180,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `dialog_cancellation` listener.
-        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+        &#34;&#34;&#34;
 
         def __call__(*args, **kwargs):
             functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1173,6 +1201,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `view_submission`/`view_closed` event listener.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -1187,7 +1216,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
                     errors[&#34;block_c&#34;] = &#34;The value must be longer than 5 characters&#34;
                 if len(errors) &gt; 0:
                     ack(response_action=&#34;errors&#34;, errors=errors)
-                    return
+                    return  # Return early to display the validation errors to the user
                 # Acknowledge the view_submission event and close the modal
                 ack()
                 # Do whatever you want with the input data - here we&#39;re saving it to a DB
@@ -1221,6 +1250,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `view_submission` listener.
+
         Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission for
         details.
         &#34;&#34;&#34;
@@ -1239,7 +1269,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `view_closed` listener.
-        Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed for details.&#34;&#34;&#34;
+
+        Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed for details.
+        &#34;&#34;&#34;
 
         def __call__(*args, **kwargs):
             functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1258,6 +1290,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new options listener.
+
         This method can be used as either a decorator or a method.
 
             # Use this method as a decorator
@@ -1286,6 +1319,7 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         To learn available arguments for middleware/listeners, see `slack_bolt.kwargs_injection.args`&#39;s API document.
 
         Args:
+            constraints: The conditions that match a request payload
             matchers: A list of listener matcher functions.
                 Only when all the matchers return True, the listener function can be invoked.
             middleware: A list of lister middleware functions.
@@ -1321,7 +1355,9 @@ you can use <code><a title="slack_bolt.app.async_app" href="async_app.html">slac
         middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
     ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
         &#34;&#34;&#34;Registers a new `dialog_suggestion` listener.
-        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+        Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+        &#34;&#34;&#34;
 
         def __call__(*args, **kwargs):
             functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1460,8 +1496,9 @@ if __name__ == "__main__":
 <p>Refer to <a href="https://docs.slack.dev/tools/bolt-python/creating-an-app">https://docs.slack.dev/tools/bolt-python/creating-an-app</a> for details.</p>
 <p>If you would like to build an OAuth app for enabling the app to run with multiple workspaces,
 refer to <a href="https://docs.slack.dev/tools/bolt-python/concepts/authenticating-oauth">https://docs.slack.dev/tools/bolt-python/concepts/authenticating-oauth</a> to learn how to configure the app.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>logger</code></strong></dt>
 <dd>The custom logger that can be used in this app.</dd>
 <dt><strong><code>name</code></strong></dt>
@@ -1479,7 +1516,8 @@ the built-in handler, which pints warning logs and returns 404 to Slack (Default
 <dt><strong><code>token_verification_enabled</code></strong></dt>
 <dd>Verifies the validity of the given token if True.</dd>
 <dt><strong><code>client</code></strong></dt>
-<dd>The singleton <code>slack_sdk.WebClient</code> instance for this app.</dd>
+<dd>The singleton <code>slack_sdk.WebClient</code> instance for this app. When absent, the created client's
+<code>base_url</code> defaults to the <code>SLACK_API_URL</code> environment variable if set.</dd>
 <dt><strong><code>before_authorize</code></strong></dt>
 <dd>A global middleware that can be executed right before authorize function</dd>
 <dt><strong><code>authorize</code></strong></dt>
@@ -1531,6 +1569,11 @@ be used.</dd>
 <dt><strong><code>assistant_thread_context_store</code></strong></dt>
 <dd>Custom AssistantThreadContext store (Default: the built-in implementation,
 which uses a parent message's metadata to store the latest context)</dd>
+<dt><strong><code>attaching_conversation_kwargs_enabled</code></strong></dt>
+<dd>False if you would like to disable the built-in
+middleware (Default: True). <code>AttachingConversationKwargs</code> is a built-in middleware that attaches
+conversation-specific listener arguments (such as <code>say</code>, <code>set_status</code>, <code>say_stream</code>, and
+<code>set_suggested_prompts</code>) for assistant thread and direct message events.</dd>
 </dl></div>
 <h3>Instance variables</h3>
 <dl>
@@ -1594,10 +1637,10 @@ def logger(self) -&gt; logging.Logger:
 </summary>
 <pre><code class="python">@property
 def name(self) -&gt; str:
-    &#34;&#34;&#34;The name of this app (default: the filename)&#34;&#34;&#34;
+    &#34;&#34;&#34;The name of this app (default: the filename).&#34;&#34;&#34;
     return self._name</code></pre>
 </details>
-<div class="desc"><p>The name of this app (default: the filename)</p></div>
+<div class="desc"><p>The name of this app (default: the filename).</p></div>
 </dd>
 <dt id="slack_bolt.app.App.oauth_flow"><code class="name">prop <span class="ident">oauth_flow</span> : <a title="slack_bolt.oauth.oauth_flow.OAuthFlow" href="../oauth/oauth_flow.html#slack_bolt.oauth.oauth_flow.OAuthFlow">OAuthFlow</a> | None</code></dt>
 <dd>
@@ -1687,8 +1730,9 @@ app.action("approve_button")(update_message)
 <li>Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for actions in dialogs.</li>
 </ul>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>constraints</code></strong></dt>
 <dd>The conditions that match a request payload</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -1727,7 +1771,9 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `interactive_message` action listener.
-    Refer to https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/ for details.&#34;&#34;&#34;
+
+    Refer to https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/ for details.
+    &#34;&#34;&#34;
 
     def __call__(*args, **kwargs):
         functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1736,8 +1782,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>interactive_message</code> action listener.
-Refer to <a href="https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/">https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>interactive_message</code> action listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/">https://docs.slack.dev/legacy/legacy-messaging/legacy-message-buttons/</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.block_action"><code class="name flex">
 <span>def <span class="ident">block_action</span></span>(<span>self,<br>constraints: str | Pattern | Dict[str, str | Pattern],<br>matchers: Sequence[Callable[..., bool]] | None = None,<br>middleware: Sequence[Callable | <a title="slack_bolt.middleware.middleware.Middleware" href="../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a>] | None = None) ‑> Callable[..., Callable[..., <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None] | None]</span>
@@ -1754,6 +1800,7 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-messaging/legacy-message-
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `block_actions` action listener.
+
     Refer to https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/ for details.
     &#34;&#34;&#34;
 
@@ -1764,8 +1811,8 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-messaging/legacy-message-
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>block_actions</code> action listener.
-Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/">https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>block_actions</code> action listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/">https://docs.slack.dev/reference/interaction-payloads/block_actions-payload/</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.block_suggestion"><code class="name flex">
 <span>def <span class="ident">block_suggestion</span></span>(<span>self,<br>action_id: str | Pattern,<br>matchers: Sequence[Callable[..., bool]] | None = None,<br>middleware: Sequence[Callable | <a title="slack_bolt.middleware.middleware.Middleware" href="../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a>] | None = None) ‑> Callable[..., Callable[..., <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None] | None]</span>
@@ -1807,6 +1854,7 @@ Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/block_ac
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new slash command listener.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -1838,8 +1886,8 @@ Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/block_ac
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new slash command listener.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new slash command listener.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.command("/echo")
 def repeat_text(ack, say, command):
@@ -1852,8 +1900,9 @@ app.command("/echo")(repeat_text)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/interactivity/implementing-slash-commands/">https://docs.slack.dev/interactivity/implementing-slash-commands/</a> for details of Slash Commands.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>command</code></strong></dt>
 <dd>The conditions that match a request payload</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -1913,7 +1962,9 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `dialog_cancellation` listener.
-    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+    &#34;&#34;&#34;
 
     def __call__(*args, **kwargs):
         functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1922,8 +1973,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>dialog_cancellation</code> listener.
-Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>dialog_cancellation</code> listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.dialog_submission"><code class="name flex">
 <span>def <span class="ident">dialog_submission</span></span>(<span>self,<br>callback_id: str | Pattern,<br>matchers: Sequence[Callable[..., bool]] | None = None,<br>middleware: Sequence[Callable | <a title="slack_bolt.middleware.middleware.Middleware" href="../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a>] | None = None) ‑> Callable[..., Callable[..., <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None] | None]</span>
@@ -1940,7 +1991,9 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `dialog_submission` listener.
-    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+    &#34;&#34;&#34;
 
     def __call__(*args, **kwargs):
         functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1949,8 +2002,8 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>dialog_submission</code> listener.
-Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>dialog_submission</code> listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.dialog_suggestion"><code class="name flex">
 <span>def <span class="ident">dialog_suggestion</span></span>(<span>self,<br>callback_id: str | Pattern,<br>matchers: Sequence[Callable[..., bool]] | None = None,<br>middleware: Sequence[Callable | <a title="slack_bolt.middleware.middleware.Middleware" href="../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a>] | None = None) ‑> Callable[..., Callable[..., <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None] | None]</span>
@@ -1967,7 +2020,9 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `dialog_suggestion` listener.
-    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.&#34;&#34;&#34;
+
+    Refer to https://docs.slack.dev/legacy/legacy-dialogs/ for details.
+    &#34;&#34;&#34;
 
     def __call__(*args, **kwargs):
         functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -1976,8 +2031,8 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>dialog_suggestion</code> listener.
-Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>dialog_suggestion</code> listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.slack.dev/legacy/legacy-dialogs/</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.dispatch"><code class="name flex">
 <span>def <span class="ident">dispatch</span></span>(<span>self,<br>req: <a title="slack_bolt.request.request.BoltRequest" href="../request/request.html#slack_bolt.request.request.BoltRequest">BoltRequest</a>) ‑> <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a></span>
@@ -2041,7 +2096,7 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
                 # run all the middleware attached to this listener first
                 middleware_resp, next_was_not_called = listener.run_middleware(
                     req=req, resp=resp  # type: ignore[arg-type]
-                )
+                )  # fmt: skip
                 if next_was_not_called:
                     if middleware_resp is not None:
                         if self._framework_logger.level &lt;= logging.DEBUG:
@@ -2096,13 +2151,15 @@ Refer to <a href="https://docs.slack.dev/legacy/legacy-dialogs/">https://docs.sl
         return resp</code></pre>
 </details>
 <div class="desc"><p>Applies all middleware and dispatches an incoming request from Slack to the right code path.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>req</code></strong></dt>
 <dd>An incoming request from Slack</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>The response generated by this Bolt app</p></div>
+<p>Returns
+-----=
+The response generated by this Bolt app</p></div>
 </dd>
 <dt id="slack_bolt.app.App.enable_token_revocation_listeners"><code class="name flex">
 <span>def <span class="ident">enable_token_revocation_listeners</span></span>(<span>self) ‑> None</span>
@@ -2165,8 +2222,9 @@ def custom_error_handler(error, body, logger):
 app.error(custom_error_handler)
 </code></pre>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>func</code></strong></dt>
 <dd>The function that is supposed to be executed
 when getting an unhandled error in Bolt app.</dd>
@@ -2240,8 +2298,9 @@ app.event("team_join")(ask_for_introduction)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/apis/events-api/">https://docs.slack.dev/apis/events-api/</a> for details of Events API.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>event</code></strong></dt>
 <dd>The conditions that match a request payload.
 If you pass a dict for this, you can have type, subtype in the constraint.</dd>
@@ -2270,6 +2329,7 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     ack_timeout: int = 3,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new Function listener.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -2294,8 +2354,12 @@ Only when all the middleware call <code>next()</code> method, the listener funct
             Only when all the matchers return True, the listener function can be invoked.
         middleware: A list of lister middleware functions.
             Only when all the middleware call `next()` method, the listener function can be invoked.
+        auto_acknowledge: Whether Bolt automatically acknowledges the function execution event on the
+            listener&#39;s behalf. When False, your listener must call `ack()` itself within `ack_timeout`
+            seconds (Default: True).
+        ack_timeout: The number of seconds to wait for the listener to call `ack()`.
+            Only takes effect when `auto_acknowledge` is False (Default: 3).
     &#34;&#34;&#34;
-
     if auto_acknowledge is True:
         if ack_timeout != 3:
             self._framework_logger.warning(warning_ack_timeout_has_no_effect(callback_id, ack_timeout))
@@ -2310,8 +2374,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new Function listener.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new Function listener.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.function("reverse")
 def reverse_string(ack: Ack, inputs: dict, complete: Complete, fail: Fail):
@@ -2327,8 +2391,9 @@ def reverse_string(ack: Ack, inputs: dict, complete: Complete, fail: Fail):
 app.function("reverse")(reverse_string)
 </code></pre>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>callback_id</code></strong></dt>
 <dd>The callback id to identify the function</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -2337,6 +2402,13 @@ Only when all the matchers return True, the listener function can be invoked.</d
 <dt><strong><code>middleware</code></strong></dt>
 <dd>A list of lister middleware functions.
 Only when all the middleware call <code>next()</code> method, the listener function can be invoked.</dd>
+<dt><strong><code>auto_acknowledge</code></strong></dt>
+<dd>Whether Bolt automatically acknowledges the function execution event on the
+listener's behalf. When False, your listener must call <code>ack()</code> itself within <code>ack_timeout</code>
+seconds (Default: True).</dd>
+<dt><strong><code>ack_timeout</code></strong></dt>
+<dd>The number of seconds to wait for the listener to call <code>ack()</code>.
+Only takes effect when <code>auto_acknowledge</code> is False (Default: 3).</dd>
 </dl></div>
 </dd>
 <dt id="slack_bolt.app.App.global_shortcut"><code class="name flex">
@@ -2379,6 +2451,7 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new message event listener. This method can be used as either a decorator or a method.
+
     Check the `App#event` method&#39;s docstring for details.
 
         # Use this method as a decorator
@@ -2432,8 +2505,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new message event listener. This method can be used as either a decorator or a method.
-Check the <code>App#event</code> method's docstring for details.</p>
+<div class="desc"><p>Registers a new message event listener. This method can be used as either a decorator or a method.</p>
+<p>Check the <code>App#event</code> method's docstring for details.</p>
 <pre><code># Use this method as a decorator
 @app.message(":wave:")
 def say_hello(message, say):
@@ -2445,8 +2518,9 @@ app.message(":wave:")(say_hello)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/reference/events/message/">https://docs.slack.dev/reference/events/message/</a> for details of <code>message</code> events.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>keyword</code></strong></dt>
 <dd>The keyword to match</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -2492,6 +2566,7 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 </summary>
 <pre><code class="python">def middleware(self, *args) -&gt; Optional[Callable]:
     &#34;&#34;&#34;Registers a new middleware to this app.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -2530,8 +2605,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
             raise BoltError(f&#34;Unexpected type for a middleware ({type(middleware_or_callable)})&#34;)
     return None</code></pre>
 </details>
-<div class="desc"><p>Registers a new middleware to this app.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new middleware to this app.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.middleware
 def middleware_func(logger, body, next):
@@ -2543,8 +2618,9 @@ app.middleware(middleware_func)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/tools/bolt-python/concepts/global-middleware">https://docs.slack.dev/tools/bolt-python/concepts/global-middleware</a> for details.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>*args</code></strong></dt>
 <dd>A function that works as a global middleware.</dd>
 </dl></div>
@@ -2564,6 +2640,7 @@ app.middleware(middleware_func)
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new options listener.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -2592,6 +2669,7 @@ app.middleware(middleware_func)
     To learn available arguments for middleware/listeners, see `slack_bolt.kwargs_injection.args`&#39;s API document.
 
     Args:
+        constraints: The conditions that match a request payload
         matchers: A list of listener matcher functions.
             Only when all the matchers return True, the listener function can be invoked.
         middleware: A list of lister middleware functions.
@@ -2605,8 +2683,8 @@ app.middleware(middleware_func)
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new options listener.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new options listener.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.options("menu_selection")
 def show_menu_options(ack):
@@ -2631,8 +2709,11 @@ app.options("menu_selection")(show_menu_options)
 <li><a href="https://docs.slack.dev/reference/block-kit/block-elements/multi-select-menu-element#external_multi_select">https://docs.slack.dev/reference/block-kit/block-elements/multi-select-menu-element#external_multi_select</a></li>
 </ul>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
+<dt><strong><code>constraints</code></strong></dt>
+<dd>The conditions that match a request payload</dd>
 <dt><strong><code>matchers</code></strong></dt>
 <dd>A list of listener matcher functions.
 Only when all the matchers return True, the listener function can be invoked.</dd>
@@ -2656,6 +2737,7 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new shortcut listener.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -2693,8 +2775,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new shortcut listener.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new shortcut listener.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.shortcut("open_modal")
 def open_modal(ack, body, client):
@@ -2713,8 +2795,9 @@ app.shortcut("open_modal")(open_modal)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/interactivity/implementing-shortcuts/">https://docs.slack.dev/interactivity/implementing-shortcuts/</a> for details about Shortcuts.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>constraints</code></strong></dt>
 <dd>The conditions that match a request payload.</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -2769,8 +2852,9 @@ app.start()
 </code></pre>
 <p>This method internally starts a Web server process built with the <code>http.server</code> module.
 For production, consider using a production-ready WSGI server such as Gunicorn.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>port</code></strong></dt>
 <dd>The port to listen on (Default: 3000)</dd>
 <dt><strong><code>path</code></strong></dt>
@@ -2794,10 +2878,10 @@ For production, consider using a production-ready WSGI server such as Gunicorn.<
     save: Optional[Union[Callable[..., Optional[BoltResponse]], Listener, Sequence[Callable]]] = None,
     execute: Optional[Union[Callable[..., Optional[BoltResponse]], Listener, Sequence[Callable]]] = None,
 ):
-    &#34;&#34;&#34;
-    Deprecated:
-        Steps from apps for legacy workflows are now deprecated.
-        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+    &#34;&#34;&#34;Deprecated: register a new step from app listener.
+
+    Steps from apps for legacy workflows are now deprecated.
+    Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
     Registers a new step from app listener.
 
@@ -2852,7 +2936,7 @@ For production, consider using a production-ready WSGI server such as Gunicorn.<
 
     self.use(WorkflowStepMiddleware(step))</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
+<div class="desc"><p>Deprecated: register a new step from app listener.</p>
 <p>Steps from apps for legacy workflows are now deprecated.
 Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <p>Registers a new step from app listener.</p>
@@ -2874,8 +2958,9 @@ app.step(ws)
 <p>For further information about WorkflowStep specific function arguments
 such as <code>configure</code>, <code>update</code>, <code>complete</code>, and <code>fail</code>,
 refer to <code><a title="slack_bolt.workflows.step.utilities" href="../workflows/step/utilities/index.html">slack_bolt.workflows.step.utilities</a></code> API documents.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>callback_id</code></strong></dt>
 <dd>The Callback ID for this step from app</dd>
 <dt><strong><code>edit</code></strong></dt>
@@ -2897,7 +2982,8 @@ refer to <code><a title="slack_bolt.workflows.step.utilities" href="../workflows
 <pre><code class="python">def use(self, *args) -&gt; Optional[Callable]:
     &#34;&#34;&#34;Registers a new global middleware to this app. This method can be used as either a decorator or a method.
 
-    Refer to `App#middleware()` method&#39;s docstring for details.&#34;&#34;&#34;
+    Refer to `App#middleware()` method&#39;s docstring for details.
+    &#34;&#34;&#34;
     return self.middleware(*args)</code></pre>
 </details>
 <div class="desc"><p>Registers a new global middleware to this app. This method can be used as either a decorator or a method.</p>
@@ -2918,6 +3004,7 @@ refer to <code><a title="slack_bolt.workflows.step.utilities" href="../workflows
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `view_submission`/`view_closed` event listener.
+
     This method can be used as either a decorator or a method.
 
         # Use this method as a decorator
@@ -2932,7 +3019,7 @@ refer to <code><a title="slack_bolt.workflows.step.utilities" href="../workflows
                 errors[&#34;block_c&#34;] = &#34;The value must be longer than 5 characters&#34;
             if len(errors) &gt; 0:
                 ack(response_action=&#34;errors&#34;, errors=errors)
-                return
+                return  # Return early to display the validation errors to the user
             # Acknowledge the view_submission event and close the modal
             ack()
             # Do whatever you want with the input data - here we&#39;re saving it to a DB
@@ -2959,8 +3046,8 @@ refer to <code><a title="slack_bolt.workflows.step.utilities" href="../workflows
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>view_submission</code>/<code>view_closed</code> event listener.
-This method can be used as either a decorator or a method.</p>
+<div class="desc"><p>Registers a new <code>view_submission</code>/<code>view_closed</code> event listener.</p>
+<p>This method can be used as either a decorator or a method.</p>
 <pre><code># Use this method as a decorator
 @app.view("view_1")
 def handle_submission(ack, body, client, view):
@@ -2973,7 +3060,7 @@ def handle_submission(ack, body, client, view):
         errors["block_c"] = "The value must be longer than 5 characters"
     if len(errors) &gt; 0:
         ack(response_action="errors", errors=errors)
-        return
+        return  # Return early to display the validation errors to the user
     # Acknowledge the view_submission event and close the modal
     ack()
     # Do whatever you want with the input data - here we're saving it to a DB
@@ -2983,8 +3070,9 @@ app.view("view_1")(handle_submission)
 </code></pre>
 <p>Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload">https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload</a> for details of payloads.</p>
 <p>To learn available arguments for middleware/listeners, see <code><a title="slack_bolt.kwargs_injection.args" href="../kwargs_injection/args.html">slack_bolt.kwargs_injection.args</a></code>'s API document.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>constraints</code></strong></dt>
 <dd>The conditions that match a request payload</dd>
 <dt><strong><code>matchers</code></strong></dt>
@@ -3010,7 +3098,9 @@ Only when all the middleware call <code>next()</code> method, the listener funct
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `view_closed` listener.
-    Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed for details.&#34;&#34;&#34;
+
+    Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed for details.
+    &#34;&#34;&#34;
 
     def __call__(*args, **kwargs):
         functions = self._to_listener_functions(kwargs) if kwargs else list(args)
@@ -3019,8 +3109,8 @@ Only when all the middleware call <code>next()</code> method, the listener funct
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>view_closed</code> listener.
-Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed">https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed</a> for details.</p></div>
+<div class="desc"><p>Registers a new <code>view_closed</code> listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed">https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_closed</a> for details.</p></div>
 </dd>
 <dt id="slack_bolt.app.App.view_submission"><code class="name flex">
 <span>def <span class="ident">view_submission</span></span>(<span>self,<br>constraints: str | Pattern,<br>matchers: Sequence[Callable[..., bool]] | None = None,<br>middleware: Sequence[Callable | <a title="slack_bolt.middleware.middleware.Middleware" href="../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a>] | None = None) ‑> Callable[..., Callable[..., <a title="slack_bolt.response.response.BoltResponse" href="../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a> | None] | None]</span>
@@ -3037,6 +3127,7 @@ Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-int
     middleware: Optional[Sequence[Union[Callable, Middleware]]] = None,
 ) -&gt; Callable[..., Optional[Callable[..., Optional[BoltResponse]]]]:
     &#34;&#34;&#34;Registers a new `view_submission` listener.
+
     Refer to https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission for
     details.
     &#34;&#34;&#34;
@@ -3048,8 +3139,8 @@ Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-int
 
     return __call__</code></pre>
 </details>
-<div class="desc"><p>Registers a new <code>view_submission</code> listener.
-Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission">https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission</a> for
+<div class="desc"><p>Registers a new <code>view_submission</code> listener.</p>
+<p>Refer to <a href="https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission">https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/#view_submission</a> for
 details.</p></div>
 </dd>
 </dl>

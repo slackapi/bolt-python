@@ -54,6 +54,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">def has_channel_id_and_thread_ts(payload: dict) -&gt; bool:
     &#34;&#34;&#34;Verifies if the given payload has both channel_id and thread_ts under assistant_thread property.
+
     This data pattern is available for assistant_* events.
     &#34;&#34;&#34;
     return (
@@ -62,8 +63,8 @@ el.replaceWith(d);
         and payload[&#34;assistant_thread&#34;].get(&#34;thread_ts&#34;) is not None
     )</code></pre>
 </details>
-<div class="desc"><p>Verifies if the given payload has both channel_id and thread_ts under assistant_thread property.
-This data pattern is available for assistant_* events.</p></div>
+<div class="desc"><p>Verifies if the given payload has both channel_id and thread_ts under assistant_thread property.</p>
+<p>This data pattern is available for assistant_* events.</p></div>
 </dd>
 </dl>
 </section>
