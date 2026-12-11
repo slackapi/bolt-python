@@ -1,5 +1,11 @@
 # bolt-python
 
+## 1.31.2
+
+### Patch Changes
+
+- 20b9002: `AsyncApp` now keeps a reference to each running listener and lazy listener task, so a pending listener can no longer be garbage-collected mid-execution.
+
 ## 1.31.1
 
 ### Patch Changes
