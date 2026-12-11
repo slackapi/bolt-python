@@ -1,4 +1,6 @@
 import json
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextvars import Context, ContextVar
 from time import time
 from urllib.parse import quote
 
@@ -9,6 +11,7 @@ from slack_sdk.web import WebClient
 
 from slack_bolt.adapter.django import SlackRequestHandler
 from slack_bolt.app import App
+from slack_bolt.authorization import AuthorizeResult
 from slack_bolt.oauth.oauth_settings import OAuthSettings
 from tests.mock_web_api_server import (
     setup_mock_web_api_server,
@@ -16,6 +19,44 @@ from tests.mock_web_api_server import (
     assert_auth_test_count,
 )
 from tests.utils import remove_os_env_temporarily, restore_os_env
+
+
+def test_django_lazy_listener_context():
+    request_id = ContextVar("request_id", default=None)
+    lazy_request_id = Future()
+    signing_secret = "secret"
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        executor.submit(request_id.get).result(timeout=5)
+        app = App(
+            signing_secret=signing_secret,
+            listener_executor=executor,
+            authorize=lambda: AuthorizeResult(enterprise_id=None, team_id="T111", bot_token="xoxb-valid"),
+        )
+
+        @app.middleware
+        def set_request_id(next):
+            request_id.set("request-1")
+            next()
+
+        def command_handler(ack):
+            ack()
+
+        def lazy_handler():
+            lazy_request_id.set_result(request_id.get())
+
+        app.command("/hello-world")(ack=command_handler, lazy=[lazy_handler])
+        body = "command=%2Fhello-world&team_id=T111&user_id=W111"
+        timestamp = str(int(time()))
+        request = RequestFactory().post("/slack/events", data=body, content_type="application/x-www-form-urlencoded")
+        request.headers = {
+            "x-slack-signature": SignatureVerifier(signing_secret).generate_signature(body=body, timestamp=timestamp),
+            "x-slack-request-timestamp": timestamp,
+        }
+
+        response = Context().run(SlackRequestHandler(app).handle, request)
+        assert response.status_code == 200
+        assert lazy_request_id.result(timeout=5) == "request-1"
 
 
 class TestDjango(TestCase):
