@@ -1,6 +1,6 @@
 {
   "name": "bolt-python",
-  "version": "1.31.1",
+  "version": "1.31.2",
   "private": true,
   "engines": {
     "node": ">=24"
