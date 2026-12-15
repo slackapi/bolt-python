@@ -197,6 +197,22 @@ class TestApp:
         with pytest.raises(BoltError):
             App(signing_secret="valid", authorize=authorize, oauth_flow=oauth_flow)
 
+    def test_token_rotation_expiration_minutes_with_oauth_flow_and_installation_store(self):
+        store = FileInstallationStore()
+        app = App(
+            signing_secret="valid",
+            oauth_flow=OAuthFlow(
+                settings=OAuthSettings(
+                    client_id="111.222",
+                    client_secret="valid",
+                    installation_store=store,
+                    token_rotation_expiration_minutes=600,
+                )
+            ),
+            installation_store=store,
+        )
+        assert app._authorize.token_rotation_expiration_minutes == 600
+
     def test_installation_store_conflicts(self):
         store1 = FileInstallationStore()
         store2 = FileInstallationStore()

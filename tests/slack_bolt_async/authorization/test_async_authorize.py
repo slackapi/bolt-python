@@ -351,6 +351,22 @@ class TestAsyncAuthorize:
         assert result.url == "https://subarachnoid.slack.com/"
         await assert_auth_test_count_async(self, 1)
 
+    @pytest.mark.asyncio
+    async def test_token_rotation_expiration_minutes_default(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = AsyncInstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
+        assert authorize.token_rotation_expiration_minutes == 120
+
+    @pytest.mark.asyncio
+    async def test_token_rotation_expiration_minutes_zero(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = AsyncInstallationStoreAuthorize(
+            logger=installation_store.logger,
+            installation_store=installation_store,
+            token_rotation_expiration_minutes=0,
+        )
+        assert authorize.token_rotation_expiration_minutes == 0
+
 
 class LegacyMemoryInstallationStore(AsyncInstallationStore):
     @property
