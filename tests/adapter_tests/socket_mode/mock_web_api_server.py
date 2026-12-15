@@ -12,6 +12,7 @@ from urllib.parse import urlparse, parse_qs
 
 class MockHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 1
     default_request_version = "HTTP/1.1"
     logger = logging.getLogger(__name__)
 
