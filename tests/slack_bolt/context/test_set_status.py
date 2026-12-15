@@ -10,7 +10,7 @@ class TestSetStatus:
     def setup_method(self):
         setup_mock_web_api_server(self)
         valid_token = "xoxb-valid"
-        self.web_client = WebClient(token=valid_token, base_url=self.server_url)
+        self.web_client = WebClient(token=valid_token, base_url=self.mock_api_server_base_url)
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)

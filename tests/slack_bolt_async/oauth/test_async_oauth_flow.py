@@ -188,7 +188,7 @@ class TestAsyncOAuthFlow:
     @pytest.mark.asyncio
     async def test_handle_callback(self):
         oauth_flow = AsyncOAuthFlow(
-            client=AsyncWebClient(base_url=self.server_url),
+            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             settings=AsyncOAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",
@@ -286,7 +286,7 @@ class TestAsyncOAuthFlow:
     @pytest.mark.asyncio
     async def test_handle_callback_no_state_validation(self):
         oauth_flow = AsyncOAuthFlow(
-            client=AsyncWebClient(base_url=self.server_url),
+            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             settings=AsyncOAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",
@@ -317,7 +317,7 @@ class TestAsyncOAuthFlow:
             return BoltResponse(status=502, body="customized")
 
         oauth_flow = AsyncOAuthFlow(
-            client=AsyncWebClient(base_url=self.server_url),
+            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             settings=AsyncOAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",

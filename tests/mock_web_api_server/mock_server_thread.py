@@ -12,7 +12,7 @@ class MockServerThread(threading.Thread):
         threading.Thread.__init__(self)
         self.server = HTTPServer(("127.0.0.1", 0), handler)
         self.server.queue = queue
-        self.server_url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.mock_api_server_base_url = f"http://127.0.0.1:{self.server.server_address[1]}"
 
     def run(self):
         try:

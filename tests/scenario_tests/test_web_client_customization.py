@@ -28,7 +28,7 @@ class TestWebClientCustomization:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):
@@ -86,7 +86,7 @@ class TestWebClientCustomization:
 
     def test_default_web_client_uses_bolt_framework_logger(self):
         app = App(token=self.valid_token, signing_secret=self.signing_secret, token_verification_enabled=False)
-        app.client.base_url = self.server_url
+        app.client.base_url = self.mock_api_server_base_url
 
         @app.action("a")
         def listener(ack, client: WebClient):
@@ -106,7 +106,7 @@ class TestWebClientCustomization:
             token_verification_enabled=False,
             logger=self.test_logger,
         )
-        app.client.base_url = self.server_url
+        app.client.base_url = self.mock_api_server_base_url
 
         assert app.client.logger == app.logger
 
@@ -123,7 +123,7 @@ class TestWebClientCustomization:
         assert_auth_test_count(self, 1)
 
     def test_custom_web_client_logger_is_used_instead_of_bolt_app_logger(self):
-        web_client = WebClient(token=self.valid_token, base_url=self.server_url, logger=self.test_logger)
+        web_client = WebClient(token=self.valid_token, base_url=self.mock_api_server_base_url, logger=self.test_logger)
         app = App(
             client=web_client,
             signing_secret=self.signing_secret,

@@ -50,7 +50,7 @@ class TestBottle:
 
         web_client = WebClient(
             token=valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         app = App(
             client=web_client,

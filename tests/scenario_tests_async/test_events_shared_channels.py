@@ -41,7 +41,7 @@ class TestAsyncEventsSharedChannels:
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
-        self.web_client = AsyncWebClient(token=None, base_url=self.server_url)
+        self.web_client = AsyncWebClient(token=None, base_url=self.mock_api_server_base_url)
         try:
             yield  # run the test here
         finally:
@@ -393,7 +393,7 @@ class TestAsyncEventsSharedChannels:
             signing_secret=self.signing_secret,
             authorize=authorize,
         )
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
 
         @app.event("app_uninstalled")
         async def handler1(say: AsyncSay):

@@ -232,7 +232,7 @@ class TestAsyncApp:
             signing_secret="valid",
             client=AsyncWebClient(
                 token=self.valid_token,
-                base_url=self.server_url,
+                base_url=self.mock_api_server_base_url,
                 proxy="http://proxy-host:9000/",
                 ssl=ssl_ctx,
             ),
@@ -270,7 +270,7 @@ class TestAsyncApp:
             signing_secret="valid",
             client=AsyncWebClient(
                 token=self.valid_token,
-                base_url=self.server_url,
+                base_url=self.mock_api_server_base_url,
             ),
             authorize=my_authorize,
             logger=custom_logger,
