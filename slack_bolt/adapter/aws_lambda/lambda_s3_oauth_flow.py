@@ -60,6 +60,7 @@ class LambdaS3OAuthFlow(OAuthFlow):
             installation_store=settings.installation_store,
             bot_only=settings.installation_store_bot_only,
             user_token_resolution=(settings.user_token_resolution if settings is not None else "authed_user"),
+            token_rotation_expiration_minutes=settings.token_rotation_expiration_minutes,
         )
 
         OAuthFlow.__init__(self, client=client, logger=logger, settings=settings)
