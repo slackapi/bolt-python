@@ -92,15 +92,15 @@ jobs:
           pip install -r requirements/test.txt
       - name: Run tests without aiohttp
         run: |
-          pytest tests/slack_bolt/ --junitxml=reports/test_slack_bolt.xml
-          pytest tests/scenario_tests/ --junitxml=reports/test_scenario.xml
+          pytest -n auto --dist loadgroup tests/slack_bolt/ --junitxml=reports/test_slack_bolt.xml
+          pytest -n auto --dist loadgroup tests/scenario_tests/ --junitxml=reports/test_scenario.xml
       - name: Install adapter dependencies
         run: |
           pip install -r requirements/adapter_dev.txt
           pip install -r requirements/test_adapter.txt
       - name: Run tests for HTTP Mode adapters
         run: |
-          pytest tests/adapter_tests/ \
+          pytest -n auto --dist loadgroup tests/adapter_tests/ \
           --ignore=tests/adapter_tests/socket_mode/ \
           --ignore=tests/adapter_tests/asgi/ \
           --junitxml=reports/test_adapter.xml
@@ -110,21 +110,21 @@ jobs:
       - name: Run tests for Socket Mode adapters
         run: |
           # Requires async test dependencies
-          pytest tests/adapter_tests/socket_mode/ --junitxml=reports/test_adapter_socket_mode.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests/socket_mode/ --junitxml=reports/test_adapter_socket_mode.xml
       - name: Install all dependencies
         run: |
           pip install -r requirements/test_async.txt
       - name: Run tests for HTTP Mode adapters (ASGI)
         run: |
           # Requires async test dependencies
-          pytest tests/adapter_tests/asgi/ --junitxml=reports/test_adapter_asgi.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests/asgi/ --junitxml=reports/test_adapter_asgi.xml
       - name: Run tests for HTTP Mode adapters (asyncio-based libraries)
         run: |
-          pytest tests/adapter_tests_async/ --junitxml=reports/test_adapter_async.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests_async/ --junitxml=reports/test_adapter_async.xml
       - name: Run asynchronous tests
         run: |
-          pytest tests/slack_bolt_async/ --junitxml=reports/test_slack_bolt_async.xml
-          pytest tests/scenario_tests_async/ --junitxml=reports/test_scenario_async.xml
+          pytest -n auto --dist loadgroup tests/slack_bolt_async/ --junitxml=reports/test_slack_bolt_async.xml
+          pytest -n auto --dist loadgroup tests/scenario_tests_async/ --junitxml=reports/test_scenario_async.xml
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -161,7 +161,7 @@ jobs:
           pip install -r requirements/test_adapter.txt
       - name: Run all tests for codecov
         run: |
-          pytest --cov=./slack_bolt/ --cov-report=xml
+          pytest -n auto --dist loadgroup --cov=./slack_bolt/ --cov-report=xml
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

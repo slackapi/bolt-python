@@ -3,6 +3,11 @@
 # pytest
 pytest<9.3
 
+# pytest-xdist
+# Note: pytest-xdist 3.7+ requires Python >=3.9; cap older interpreters below it.
+pytest-xdist>=3.5.0,<3.7; python_version < "3.9"
+pytest-xdist>=3.8.0,<4; python_version >= "3.9"
+
 # pytest-cov
 # Note: only needed to evaluate coverage on the latest supported python version
 pytest-cov>=7.1.0,<8; python_version >= "3.14"
