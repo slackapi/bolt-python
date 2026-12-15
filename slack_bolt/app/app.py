@@ -316,6 +316,9 @@ class App:
                 self._oauth_flow._client = self._client
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
         elif oauth_settings is not None:
             installation_store = select_consistent_installation_store(
                 client_id=oauth_settings.client_id,
@@ -329,6 +332,9 @@ class App:
             self._oauth_flow = OAuthFlow(client=self.client, logger=self.logger, settings=oauth_settings)
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
             self._authorize.token_rotation_expiration_minutes = oauth_settings.token_rotation_expiration_minutes  # type: ignore[attr-defined] # noqa: E501
 
         if (self._installation_store is not None or self._authorize is not None) and self._token is not None:

@@ -324,6 +324,12 @@ class AsyncApp:
                 self._async_oauth_flow._async_client = self._async_client
             if self._async_authorize is None:
                 self._async_authorize = self._async_oauth_flow.settings.authorize
+                if (
+                    isinstance(self._async_authorize, AsyncInstallationStoreAuthorize)
+                    and self._async_authorize.token_rotator is not None
+                ):
+                    # AsyncOAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._async_authorize.token_rotator.client = self._async_client
         elif oauth_settings is not None:
             if not isinstance(oauth_settings, AsyncOAuthSettings):
                 raise BoltError(error_oauth_settings_invalid_type_async())
@@ -341,6 +347,12 @@ class AsyncApp:
             self._async_oauth_flow = AsyncOAuthFlow(client=self._async_client, logger=self.logger, settings=oauth_settings)
             if self._async_authorize is None:
                 self._async_authorize = self._async_oauth_flow.settings.authorize
+                if (
+                    isinstance(self._async_authorize, AsyncInstallationStoreAuthorize)
+                    and self._async_authorize.token_rotator is not None
+                ):
+                    # AsyncOAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._async_authorize.token_rotator.client = self._async_client
             self._async_authorize.token_rotation_expiration_minutes = oauth_settings.token_rotation_expiration_minutes  # type: ignore[attr-defined] # noqa: E501
 
         if (self._async_installation_store is not None or self._async_authorize is not None) and self._token is not None:

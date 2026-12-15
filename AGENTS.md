@@ -12,7 +12,7 @@ Slack Bolt for Python -- a framework for building Slack apps in Python.
 - **Repository**: <https://github.com/slackapi/bolt-python>
 - **Documentation**: <https://docs.slack.dev/tools/bolt-python/>
 - **PyPI**: <https://pypi.org/project/slack-bolt/>
-- **Current version**: defined in `slack_bolt/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`)
+- **Current version**: defined in `slack_bolt/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`); the private `package.json` holds the same version for Changesets
 
 ## Environment Setup
 
@@ -242,6 +242,11 @@ GitHub Actions (`.github/workflows/ci-build.yml`) runs on every push to `main` a
 - **Typecheck** -- `./scripts/run_mypy.sh` on latest Python
 - **Unit tests** -- full test suite across Python 3.7--3.15 matrix
 - **Code coverage** -- uploaded to Codecov
+
+## Versioning & Releases
+
+- **Changesets**: A pull request with a change that affects developers adds a `.changeset/<name>.md` file with `"bolt-python": patch|minor|major` frontmatter and one release-notes sentence that links each Web API method to its docs.slack.dev reference page. Docs, tests and CI changes usually don't need one. See `.github/maintainers_guide.md` "Updating changesets".
+- Each push to `main` with changesets opens or updates a draft release pull request, `chore: release bolt-python vX.Y.Z`, whose commit comes from `scripts/changeset_version.sh` (`changeset version`, the lockfile sync, `slack_bolt/version.py` and the API reference). Merging it runs the [release workflow](.github/workflows/pypi-release.yml), which publishes to PyPI once the `pypi` deployment is approved, then tags `vX.Y.Z`, creates the GitHub Release and posts the release announcement; the maintainer will take care of this. Running that workflow by hand on a branch publishes to TestPyPI, or to PyPI for a development release
 
 ## PR and Commit Guidelines
 
