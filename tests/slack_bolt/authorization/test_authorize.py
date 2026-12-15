@@ -334,6 +334,20 @@ class TestAuthorize:
         assert result.url == "https://subarachnoid.slack.com/"
         assert_auth_test_count(self, 1)
 
+    def test_token_rotation_expiration_minutes_default(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = InstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
+        assert authorize.token_rotation_expiration_minutes == 120
+
+    def test_token_rotation_expiration_minutes_zero(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = InstallationStoreAuthorize(
+            logger=installation_store.logger,
+            installation_store=installation_store,
+            token_rotation_expiration_minutes=0,
+        )
+        assert authorize.token_rotation_expiration_minutes == 0
+
 
 class LegacyMemoryInstallationStore(InstallationStore):
     @property

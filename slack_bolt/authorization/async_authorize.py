@@ -150,7 +150,9 @@ class AsyncInstallationStoreAuthorize(AsyncAuthorize):
             )
         else:
             self.token_rotator = None
-        self.token_rotation_expiration_minutes = token_rotation_expiration_minutes or 120
+        self.token_rotation_expiration_minutes = (
+            120 if token_rotation_expiration_minutes is None else token_rotation_expiration_minutes
+        )
 
     async def __call__(
         self,
