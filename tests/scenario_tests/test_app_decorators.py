@@ -23,7 +23,7 @@ class TestAppDecorators:
         try:
             self.old_os_env = remove_os_env_temporarily()
             setup_mock_web_api_server(self)
-            self.web_client = WebClient(token=self.valid_token, base_url=self.server_url)
+            self.web_client = WebClient(token=self.valid_token, base_url=self.mock_api_server_base_url)
 
             app = App(signing_secret=self.signing_secret, client=self.web_client)
             ack = NoopAck()

@@ -24,7 +24,7 @@ class TestSocketModeLazyListeners:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token="xoxb-api_test",
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         start_socket_mode_server(self)
 

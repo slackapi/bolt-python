@@ -144,7 +144,7 @@ class TestOAuthFlow:
 
     def test_handle_callback(self):
         oauth_flow = OAuthFlow(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             settings=OAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",
@@ -239,7 +239,7 @@ class TestOAuthFlow:
 
     def test_handle_callback_no_state_validation(self):
         oauth_flow = OAuthFlow(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             settings=OAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",
@@ -269,7 +269,7 @@ class TestOAuthFlow:
             return BoltResponse(status=502, body="customized")
 
         oauth_flow = OAuthFlow(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             settings=OAuthSettings(
                 client_id="111.222",
                 client_secret="xxx",

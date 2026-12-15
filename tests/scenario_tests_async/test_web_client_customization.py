@@ -31,7 +31,7 @@ class TestWebClientCustomization:
         setup_mock_web_api_server_async(self)
         self.web_client = AsyncWebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         try:
             yield  # run the test here
@@ -98,7 +98,7 @@ class TestWebClientCustomization:
     @pytest.mark.asyncio
     async def test_default_web_client_uses_bolt_framework_logger(self):
         app = AsyncApp(token=self.valid_token, signing_secret=self.signing_secret)
-        app.client.base_url = self.server_url
+        app.client.base_url = self.mock_api_server_base_url
 
         @app.action("a")
         async def listener(ack, client: AsyncWebClient):
@@ -118,7 +118,7 @@ class TestWebClientCustomization:
             signing_secret=self.signing_secret,
             logger=self.test_logger,
         )
-        app.client.base_url = self.server_url
+        app.client.base_url = self.mock_api_server_base_url
 
         assert app.client.logger == app.logger
 
@@ -136,7 +136,7 @@ class TestWebClientCustomization:
 
     @pytest.mark.asyncio
     async def test_custom_web_client_logger_is_used_instead_of_bolt_app_logger(self):
-        web_client = AsyncWebClient(token=self.valid_token, base_url=self.server_url, logger=self.test_logger)
+        web_client = AsyncWebClient(token=self.valid_token, base_url=self.mock_api_server_base_url, logger=self.test_logger)
         app = AsyncApp(
             client=web_client,
             signing_secret=self.signing_secret,

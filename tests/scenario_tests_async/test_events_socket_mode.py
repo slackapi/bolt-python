@@ -25,7 +25,7 @@ class TestAsyncEvents:
         setup_mock_web_api_server_async(self)
         self.web_client = AsyncWebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         try:
             yield  # run the test here
@@ -279,7 +279,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_uninstallation_and_revokes(self):
         app = AsyncApp(client=self.web_client)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
 
         @app.event("app_uninstalled")
         async def handler1(say: AsyncSay):

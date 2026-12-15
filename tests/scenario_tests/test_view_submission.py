@@ -196,7 +196,7 @@ class TestViewSubmission:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):
@@ -302,7 +302,7 @@ class TestViewSubmission:
             respond("Hi")
             ack()
 
-        request = self.build_valid_request(build_response_url_body(f"{self.server_url}/webhook"))
+        request = self.build_valid_request(build_response_url_body(f"{self.mock_api_server_base_url}/webhook"))
         response = app.dispatch(request)
         assert response.status == 200
         assert_auth_test_count(self, 1)

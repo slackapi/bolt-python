@@ -33,7 +33,7 @@ class TestCherryPy(helper.CPWebCase):
         valid_token = "xoxb-valid"
         web_client = WebClient(
             token=valid_token,
-            base_url=cls.server_url,
+            base_url=cls.mock_api_server_base_url,
         )
         app = App(
             client=web_client,

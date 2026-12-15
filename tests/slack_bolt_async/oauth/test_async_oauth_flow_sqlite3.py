@@ -69,7 +69,7 @@ class TestAsyncOAuthFlowSQLite3:
     async def test_handle_callback(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
             database=str(tmp_path / "test_db"),
-            client=AsyncWebClient(base_url=self.server_url),
+            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -115,7 +115,7 @@ class TestAsyncOAuthFlowSQLite3:
             return BoltResponse(status=502, body="customized")
 
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            client=AsyncWebClient(base_url=self.server_url),
+            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",

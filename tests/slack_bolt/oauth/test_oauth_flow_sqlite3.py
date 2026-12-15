@@ -29,7 +29,7 @@ class TestOAuthFlowSQLite3:
 
     def test_handle_installation(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
@@ -43,7 +43,7 @@ class TestOAuthFlowSQLite3:
 
     def test_handle_callback(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
@@ -63,7 +63,7 @@ class TestOAuthFlowSQLite3:
 
     def test_handle_callback_invalid_state(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
@@ -89,7 +89,7 @@ class TestOAuthFlowSQLite3:
             return BoltResponse(status=502, body="customized")
 
         oauth_flow = OAuthFlow.sqlite3(
-            client=WebClient(base_url=self.server_url),
+            client=WebClient(base_url=self.mock_api_server_base_url),
             database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",

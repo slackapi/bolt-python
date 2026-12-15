@@ -32,7 +32,7 @@ class TestMiddleware:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):

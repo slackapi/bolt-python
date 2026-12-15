@@ -17,7 +17,7 @@ class TestAsyncComplete:
         setup_mock_web_api_server(self)
         valid_token = "xoxb-valid"
         try:
-            self.web_client = AsyncWebClient(token=valid_token, base_url=self.server_url)
+            self.web_client = AsyncWebClient(token=valid_token, base_url=self.mock_api_server_base_url)
             yield  # run the test here
         finally:
             cleanup_mock_web_api_server(self)

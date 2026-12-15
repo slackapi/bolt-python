@@ -72,6 +72,22 @@ class TestAsyncApp:
         app = AsyncApp(signing_secret="valid", token="xoxb-xxx")
         assert app != None
 
+    def test_token_rotation_expiration_minutes_with_oauth_flow_and_installation_store(self):
+        store = FileInstallationStore()
+        app = AsyncApp(
+            signing_secret="valid",
+            oauth_flow=AsyncOAuthFlow(
+                settings=AsyncOAuthSettings(
+                    client_id="111.222",
+                    client_secret="valid",
+                    installation_store=store,
+                    token_rotation_expiration_minutes=600,
+                )
+            ),
+            installation_store=store,
+        )
+        assert app._async_authorize.token_rotation_expiration_minutes == 600
+
     def test_token_absence(self):
         with pytest.raises(BoltError):
             AsyncApp(signing_secret="valid", token=None)
@@ -216,7 +232,7 @@ class TestAsyncApp:
             signing_secret="valid",
             client=AsyncWebClient(
                 token=self.valid_token,
-                base_url=self.server_url,
+                base_url=self.mock_api_server_base_url,
                 proxy="http://proxy-host:9000/",
                 ssl=ssl_ctx,
             ),
@@ -254,7 +270,7 @@ class TestAsyncApp:
             signing_secret="valid",
             client=AsyncWebClient(
                 token=self.valid_token,
-                base_url=self.server_url,
+                base_url=self.mock_api_server_base_url,
             ),
             authorize=my_authorize,
             logger=custom_logger,

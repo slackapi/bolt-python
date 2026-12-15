@@ -27,7 +27,7 @@ class TestAsyncAttachmentActions:
         setup_mock_web_api_server_async(self)
         self.web_client = AsyncWebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         try:
             yield  # run the test here

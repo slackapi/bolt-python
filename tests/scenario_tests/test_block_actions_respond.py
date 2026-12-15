@@ -17,7 +17,7 @@ class TestBlockActionsRespond:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):
@@ -156,7 +156,7 @@ class TestBlockActionsRespond:
                     "team": "T0G9PQBBK",
                 },
                 "state": {"values": {}},
-                "response_url": f"{self.server_url}/webhook",
+                "response_url": f"{self.mock_api_server_base_url}/webhook",
                 "actions": [
                     {
                         "action_id": "button",

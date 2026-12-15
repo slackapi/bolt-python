@@ -22,7 +22,7 @@ class TestEventsSocketMode:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):
@@ -296,7 +296,7 @@ class TestEventsSocketMode:
 
     def test_uninstallation_and_revokes(self):
         app = App(client=self.web_client)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
 
         @app.event("app_uninstalled")
         def handler1(say: Say):

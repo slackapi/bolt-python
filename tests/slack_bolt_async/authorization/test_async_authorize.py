@@ -29,7 +29,7 @@ class TestAsyncAuthorize:
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
-        self.client = AsyncWebClient(base_url=self.server_url)
+        self.client = AsyncWebClient(base_url=self.mock_api_server_base_url)
         try:
             yield  # run the test here
         finally:
@@ -246,7 +246,7 @@ class TestAsyncAuthorize:
         installation_store = ValidUserTokenInstallationStore()
         authorize = AsyncInstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         context = AsyncBoltContext()
-        context["client"] = AsyncWebClient(base_url=self.server_url)
+        context["client"] = AsyncWebClient(base_url=self.mock_api_server_base_url)
         result = await authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W222")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -262,7 +262,7 @@ class TestAsyncAuthorize:
     @pytest.mark.asyncio
     async def test_fetch_different_user_token_with_rotation(self):
         context = AsyncBoltContext()
-        mock_client = AsyncWebClient(base_url=self.server_url)
+        mock_client = AsyncWebClient(base_url=self.mock_api_server_base_url)
         context["client"] = mock_client
 
         installation_store = ValidUserTokenRotationInstallationStore()
@@ -301,7 +301,7 @@ class TestAsyncAuthorize:
         installation_store = ValidUserTokenInstallationStore()
         authorize = AsyncInstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         context = AsyncBoltContext()
-        context["client"] = AsyncWebClient(base_url=self.server_url)
+        context["client"] = AsyncWebClient(base_url=self.mock_api_server_base_url)
         result = await authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W333")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -317,7 +317,7 @@ class TestAsyncAuthorize:
     @pytest.mark.asyncio
     async def test_rotate_only_bot_token(self):
         context = AsyncBoltContext()
-        mock_client = AsyncWebClient(base_url=self.server_url)
+        mock_client = AsyncWebClient(base_url=self.mock_api_server_base_url)
         context["client"] = mock_client
 
         installation_store = ValidUserTokenRotationInstallationStore()
@@ -350,6 +350,22 @@ class TestAsyncAuthorize:
         assert result.team == "Subarachnoid Workspace"
         assert result.url == "https://subarachnoid.slack.com/"
         await assert_auth_test_count_async(self, 1)
+
+    @pytest.mark.asyncio
+    async def test_token_rotation_expiration_minutes_default(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = AsyncInstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
+        assert authorize.token_rotation_expiration_minutes == 120
+
+    @pytest.mark.asyncio
+    async def test_token_rotation_expiration_minutes_zero(self):
+        installation_store = ValidUserTokenRotationInstallationStore()
+        authorize = AsyncInstallationStoreAuthorize(
+            logger=installation_store.logger,
+            installation_store=installation_store,
+            token_rotation_expiration_minutes=0,
+        )
+        assert authorize.token_rotation_expiration_minutes == 0
 
 
 class LegacyMemoryInstallationStore(AsyncInstallationStore):

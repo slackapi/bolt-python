@@ -193,7 +193,7 @@ class TestAsyncViewSubmission:
         setup_mock_web_api_server_async(self)
         self.web_client = AsyncWebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
         try:
             yield  # run the test here
@@ -307,7 +307,7 @@ class TestAsyncViewSubmission:
             await respond("Hi")
             await ack()
 
-        request = self.build_valid_request(build_response_url_body(f"{self.server_url}/webhook"))
+        request = self.build_valid_request(build_response_url_body(f"{self.mock_api_server_base_url}/webhook"))
         response = await app.async_dispatch(request)
         assert response.status == 200
         await assert_auth_test_count_async(self, 1)

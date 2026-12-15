@@ -26,7 +26,7 @@ class TestApp:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
         )
 
     def teardown_method(self):
@@ -197,6 +197,22 @@ class TestApp:
         with pytest.raises(BoltError):
             App(signing_secret="valid", authorize=authorize, oauth_flow=oauth_flow)
 
+    def test_token_rotation_expiration_minutes_with_oauth_flow_and_installation_store(self):
+        store = FileInstallationStore()
+        app = App(
+            signing_secret="valid",
+            oauth_flow=OAuthFlow(
+                settings=OAuthSettings(
+                    client_id="111.222",
+                    client_secret="valid",
+                    installation_store=store,
+                    token_rotation_expiration_minutes=600,
+                )
+            ),
+            installation_store=store,
+        )
+        assert app._authorize.token_rotation_expiration_minutes == 600
+
     def test_installation_store_conflicts(self):
         store1 = FileInstallationStore()
         store2 = FileInstallationStore()
@@ -275,7 +291,7 @@ class TestApp:
         ssl_context = ssl.create_default_context()
         web_client = WebClient(
             token=self.valid_token,
-            base_url=self.server_url,
+            base_url=self.mock_api_server_base_url,
             proxy="http://proxy-host:9000/",
             ssl=ssl_context,
         )
@@ -315,7 +331,7 @@ class TestApp:
             signing_secret="valid",
             client=WebClient(
                 token=self.valid_token,
-                base_url=self.server_url,
+                base_url=self.mock_api_server_base_url,
             ),
             authorize=lambda: AuthorizeResult(
                 enterprise_id="E111",
