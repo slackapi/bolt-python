@@ -19,8 +19,6 @@ from tests.mock_web_api_server import (
 
 
 class TestAuthorize:
-    mock_api_server_base_url = "http://localhost:8888"
-
     def setup_method(self):
         setup_mock_web_api_server(self)
 
@@ -42,7 +40,7 @@ class TestAuthorize:
         authorize = InstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         assert authorize.find_installation_available is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert authorize.find_installation_available is False
         assert result.bot_id == "BZYBOTHED"
@@ -75,7 +73,7 @@ class TestAuthorize:
         )
         assert authorize.find_installation_available is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert authorize.find_installation_available is False
         assert result.bot_id == "BZYBOTHED"
@@ -109,7 +107,7 @@ class TestAuthorize:
         assert authorize.find_installation_available is True
         assert authorize.bot_only is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert authorize.find_installation_available is True
         assert result.bot_id == "BZYBOTHED"
@@ -144,7 +142,7 @@ class TestAuthorize:
         assert authorize.find_installation_available is True
         assert authorize.bot_only is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert authorize.find_installation_available is True
         assert result.bot_id == "BZYBOTHED"
@@ -173,7 +171,7 @@ class TestAuthorize:
         authorize = InstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         assert authorize.find_installation_available is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -205,7 +203,7 @@ class TestAuthorize:
         )
         assert authorize.find_installation_available is True
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W11111")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -232,7 +230,7 @@ class TestAuthorize:
         installation_store = ValidUserTokenInstallationStore()
         authorize = InstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W222")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -247,7 +245,7 @@ class TestAuthorize:
 
     def test_fetch_different_user_token_with_rotation(self):
         context = BoltContext()
-        mock_client = WebClient(base_url=self.mock_api_server_base_url)
+        mock_client = WebClient(base_url=self.server_url)
         context["client"] = mock_client
 
         installation_store = ValidUserTokenRotationInstallationStore()
@@ -285,7 +283,7 @@ class TestAuthorize:
         installation_store = ValidUserTokenInstallationStore()
         authorize = InstallationStoreAuthorize(logger=installation_store.logger, installation_store=installation_store)
         context = BoltContext()
-        context["client"] = WebClient(base_url=self.mock_api_server_base_url)
+        context["client"] = WebClient(base_url=self.server_url)
         result = authorize(context=context, enterprise_id="E111", team_id="T0G9PQBBK", user_id="W333")
         assert result.bot_id == "BZYBOTHED"
         assert result.bot_user_id == "W23456789"
@@ -300,7 +298,7 @@ class TestAuthorize:
 
     def test_rotate_only_bot_token(self):
         context = BoltContext()
-        mock_client = WebClient(base_url=self.mock_api_server_base_url)
+        mock_client = WebClient(base_url=self.server_url)
         context["client"] = mock_client
 
         installation_store = ValidUserTokenRotationInstallationStore()

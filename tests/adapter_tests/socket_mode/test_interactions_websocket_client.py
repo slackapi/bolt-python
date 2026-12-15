@@ -24,9 +24,9 @@ class TestSocketModeWebsocketClient:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token="xoxb-api_test",
-            base_url="http://localhost:8888",
+            base_url=self.server_url,
         )
-        start_socket_mode_server(self, 3012)
+        start_socket_mode_server(self)
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -62,7 +62,7 @@ class TestSocketModeWebsocketClient:
             trace_enabled=True,
         )
         try:
-            handler.client.wss_uri = "ws://localhost:3012/link"
+            handler.client.wss_uri = f"{self.socket_mode_url}/link"
             handler.client.default_auto_reconnect_enabled = False
 
             handler.connect()

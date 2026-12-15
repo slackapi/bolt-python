@@ -1,5 +1,4 @@
 import asyncio
-import threading
 import time
 from queue import Queue
 from unittest import TestCase
@@ -9,11 +8,10 @@ from .received_requests import ReceivedRequests
 
 
 def setup_mock_web_api_server(test: TestCase):
-    test.server_started = threading.Event()
     test.received_requests = ReceivedRequests(Queue())
-    test.thread = MockServerThread(test.received_requests.queue, test)
+    test.thread = MockServerThread(test.received_requests.queue)
+    test.server_url = test.thread.server_url
     test.thread.start()
-    test.server_started.wait()
 
 
 def cleanup_mock_web_api_server(test: TestCase):
@@ -50,11 +48,10 @@ def assert_auth_test_count(test: TestCase, expected_count: int):
 
 
 def setup_mock_web_api_server_async(test: TestCase):
-    test.server_started = threading.Event()
     test.received_requests = ReceivedRequests(asyncio.Queue())
-    test.thread = MockServerThread(test.received_requests.queue, test)
+    test.thread = MockServerThread(test.received_requests.queue)
+    test.server_url = test.thread.server_url
     test.thread.start()
-    test.server_started.wait()
 
 
 def cleanup_mock_web_api_server_async(test: TestCase):

@@ -125,19 +125,14 @@ response_url_payload_body = {
         "app_installed_team_id": "T111",
         "bot_id": "B111",
     },
-    "response_urls": [
-        {
-            "block_id": "b",
-            "action_id": "a",
-            "channel_id": "C111",
-            "response_url": "http://localhost:8888/webhook",
-        }
-    ],
     "is_enterprise_install": False,
 }
 
 
-raw_response_url_body = f"payload={quote(json.dumps(response_url_payload_body))}"
+def build_response_url_body(response_url: str) -> str:
+    response_urls = [{"block_id": "b", "action_id": "a", "channel_id": "C111", "response_url": response_url}]
+    body = {**response_url_payload_body, "response_urls": response_urls}
+    return f"payload={quote(json.dumps(body))}"
 
 
 connect_channel_payload = {
@@ -190,17 +185,16 @@ connect_channel_body = f"payload={quote(json.dumps(connect_channel_payload))}"
 class TestAsyncViewSubmission:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = AsyncWebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
+        self.web_client = AsyncWebClient(
+            token=self.valid_token,
+            base_url=self.server_url,
+        )
         try:
             yield  # run the test here
         finally:
@@ -313,7 +307,7 @@ class TestAsyncViewSubmission:
             await respond("Hi")
             await ack()
 
-        request = self.build_valid_request(raw_response_url_body)
+        request = self.build_valid_request(build_response_url_body(f"{self.server_url}/webhook"))
         response = await app.async_dispatch(request)
         assert response.status == 200
         await assert_auth_test_count_async(self, 1)

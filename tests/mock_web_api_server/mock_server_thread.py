@@ -3,28 +3,18 @@ import threading
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from queue import Queue
 from typing import Type, Union
-from unittest import TestCase
 
 from .mock_handler import MockHandler
 
 
 class MockServerThread(threading.Thread):
-    def __init__(
-        self, queue: Union[Queue, asyncio.Queue], test: TestCase, handler: Type[SimpleHTTPRequestHandler] = MockHandler
-    ):
+    def __init__(self, queue: Union[Queue, asyncio.Queue], handler: Type[SimpleHTTPRequestHandler] = MockHandler):
         threading.Thread.__init__(self)
-        self.handler = handler
-        self.test = test
-        self.queue = queue
+        self.server = HTTPServer(("127.0.0.1", 0), handler)
+        self.server.queue = queue
+        self.server_url = f"http://127.0.0.1:{self.server.server_address[1]}"
 
     def run(self):
-        self.server = HTTPServer(("localhost", 8888), self.handler)
-        self.server.queue = self.queue
-        self.test.server_url = "http://localhost:8888"
-        self.test.host, self.test.port = self.server.socket.getsockname()
-        self.test.server_started.set()  # threading.Event()
-
-        self.test = None
         try:
             self.server.serve_forever(0.05)
         finally:

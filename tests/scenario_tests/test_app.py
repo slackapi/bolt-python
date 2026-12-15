@@ -20,15 +20,14 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestApp:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.server_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -276,7 +275,7 @@ class TestApp:
         ssl_context = ssl.create_default_context()
         web_client = WebClient(
             token=self.valid_token,
-            base_url=self.mock_api_server_base_url,
+            base_url=self.server_url,
             proxy="http://proxy-host:9000/",
             ssl=ssl_context,
         )
@@ -316,7 +315,7 @@ class TestApp:
             signing_secret="valid",
             client=WebClient(
                 token=self.valid_token,
-                base_url=self.mock_api_server_base_url,
+                base_url=self.server_url,
             ),
             authorize=lambda: AuthorizeResult(
                 enterprise_id="E111",

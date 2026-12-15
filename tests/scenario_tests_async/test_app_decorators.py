@@ -21,14 +21,13 @@ class NoopAsyncAck(AsyncAck):
 class TestAppDecorators:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = AsyncWebClient(token=valid_token, base_url=mock_api_server_base_url)
 
     @pytest.mark.asyncio
     async def test_decorators(self):
         try:
             self.old_os_env = remove_os_env_temporarily()
             setup_mock_web_api_server_async(self)
+            self.web_client = AsyncWebClient(token=self.valid_token, base_url=self.server_url)
 
             app = AsyncApp(signing_secret=self.signing_secret, client=self.web_client)
             ack = NoopAsyncAck()

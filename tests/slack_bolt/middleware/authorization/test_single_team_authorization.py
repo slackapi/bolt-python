@@ -16,8 +16,6 @@ def next():
 
 
 class TestSingleTeamAuthorization:
-    mock_api_server_base_url = "http://localhost:8888"
-
     def setup_method(self):
         setup_mock_web_api_server(self)
 
@@ -27,7 +25,7 @@ class TestSingleTeamAuthorization:
     def test_success_pattern(self):
         authorization = SingleTeamAuthorization(auth_test_result={})
         req = BoltRequest(body="payload={}", headers={})
-        req.context["client"] = WebClient(base_url=self.mock_api_server_base_url, token="xoxb-valid")
+        req.context["client"] = WebClient(base_url=self.server_url, token="xoxb-valid")
         resp = BoltResponse(status=404)
 
         resp = authorization.process(req=req, resp=resp, next=next)
@@ -36,7 +34,7 @@ class TestSingleTeamAuthorization:
         assert resp.body == ""
 
     def test_success_pattern_with_bot_scopes(self):
-        client = WebClient(base_url=self.mock_api_server_base_url, token="xoxb-valid")
+        client = WebClient(base_url=self.server_url, token="xoxb-valid")
         auth_test_result: SlackResponse = SlackResponse(
             client=client,
             http_verb="POST",
@@ -61,7 +59,7 @@ class TestSingleTeamAuthorization:
     def test_failure_pattern(self):
         authorization = SingleTeamAuthorization(auth_test_result={})
         req = BoltRequest(body="payload={}", headers={})
-        req.context["client"] = WebClient(base_url=self.mock_api_server_base_url, token="dummy")
+        req.context["client"] = WebClient(base_url=self.server_url, token="dummy")
         resp = BoltResponse(status=404)
 
         resp = authorization.process(req=req, resp=resp, next=next)
@@ -72,7 +70,7 @@ class TestSingleTeamAuthorization:
     def test_failure_pattern_custom_message(self):
         authorization = SingleTeamAuthorization(auth_test_result={}, user_facing_authorize_error_message="foo")
         req = BoltRequest(body="payload={}", headers={})
-        req.context["client"] = WebClient(base_url=self.mock_api_server_base_url, token="dummy")
+        req.context["client"] = WebClient(base_url=self.server_url, token="dummy")
         resp = BoltResponse(status=404)
 
         resp = authorization.process(req=req, resp=resp, next=next)

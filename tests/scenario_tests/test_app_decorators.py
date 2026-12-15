@@ -18,13 +18,12 @@ class NoopAck(Ack):
 class TestAppDecorators:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = WebClient(token=valid_token, base_url=mock_api_server_base_url)
 
     def test_decorators(self):
         try:
             self.old_os_env = remove_os_env_temporarily()
             setup_mock_web_api_server(self)
+            self.web_client = WebClient(token=self.valid_token, base_url=self.server_url)
 
             app = App(signing_secret=self.signing_secret, client=self.web_client)
             ack = NoopAck()

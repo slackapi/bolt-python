@@ -19,7 +19,6 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 
 signing_secret = "secret"
 valid_token = "xoxb-valid"
-mock_api_server_base_url = "http://localhost:8888"
 
 
 def event_handler():
@@ -43,7 +42,7 @@ class TestTornado(AsyncHTTPTestCase):
 
         web_client = WebClient(
             token=valid_token,
-            base_url=mock_api_server_base_url,
+            base_url=self.server_url,
         )
         self.app = App(
             client=web_client,

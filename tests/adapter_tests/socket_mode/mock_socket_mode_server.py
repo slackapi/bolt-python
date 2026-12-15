@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import socket
 import threading
 import time
 from unittest import TestCase
@@ -15,7 +16,7 @@ socket_mode_envelopes = [
 ]
 
 
-def start_thread_socket_mode_server(test: TestCase, port: int):
+def start_thread_socket_mode_server(test: TestCase, sock: socket.socket):
     logger = logging.getLogger(__name__)
     state = {}
 
@@ -67,7 +68,7 @@ def start_thread_socket_mode_server(test: TestCase, port: int):
         test.loop = asyncio.new_event_loop()
         asyncio.set_event_loop(test.loop)
         test.loop.run_until_complete(runner.setup())
-        site = web.TCPSite(runner, "127.0.0.1", port, reuse_port=True)
+        site = web.SockSite(runner, sock)
         test.loop.run_until_complete(site.start())
 
         # run until it's stopped from the main thread
@@ -79,8 +80,12 @@ def start_thread_socket_mode_server(test: TestCase, port: int):
     return run_server
 
 
-def start_socket_mode_server(test, port: int):
-    test.sm_thread = threading.Thread(target=start_thread_socket_mode_server(test, port))
+def start_socket_mode_server(test):
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    test.socket_mode_url = f"ws://127.0.0.1:{port}"
+    test.sm_thread = threading.Thread(target=start_thread_socket_mode_server(test, sock))
     test.sm_thread.daemon = True
     test.sm_thread.start()
     wait_for_socket_mode_server(port, 4)

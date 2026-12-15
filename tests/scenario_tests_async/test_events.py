@@ -25,17 +25,16 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestAsyncEvents:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = AsyncWebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
+        self.web_client = AsyncWebClient(
+            token=self.valid_token,
+            base_url=self.server_url,
+        )
         try:
             yield  # run the test here
         finally:
@@ -291,7 +290,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_uninstallation_and_revokes(self):
         app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event("app_uninstalled")
         async def handler1(say: AsyncSay):
@@ -429,7 +428,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_message_subtypes_0(self):
         app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": "file_share"})
         async def handler1(event):
@@ -443,7 +442,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_message_subtypes_1(self):
         app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": re.compile("file_.+")})
         async def handler1(event):
@@ -457,7 +456,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_message_subtypes_2(self):
         app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": ["file_share"]})
         async def handler1(event):
@@ -471,7 +470,7 @@ class TestAsyncEvents:
     @pytest.mark.asyncio
     async def test_message_subtypes_3(self):
         app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = AsyncWebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event("message")
         async def handler1(event):

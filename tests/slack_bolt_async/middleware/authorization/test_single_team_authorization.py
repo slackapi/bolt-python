@@ -24,7 +24,6 @@ class TestSingleTeamAuthorization:
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
         try:
-            self.mock_api_server_base_url = "http://localhost:8888"
             yield  # run the test here
         finally:
             cleanup_mock_web_api_server_async(self)
@@ -34,7 +33,7 @@ class TestSingleTeamAuthorization:
     async def test_success_pattern(self):
         authorization = AsyncSingleTeamAuthorization()
         req = AsyncBoltRequest(body="payload={}", headers={})
-        req.context["client"] = AsyncWebClient(base_url=self.mock_api_server_base_url, token="xoxb-valid")
+        req.context["client"] = AsyncWebClient(base_url=self.server_url, token="xoxb-valid")
         resp = BoltResponse(status=404)
 
         resp = await authorization.async_process(req=req, resp=resp, next=next)
@@ -44,7 +43,7 @@ class TestSingleTeamAuthorization:
 
     @pytest.mark.asyncio
     async def test_success_pattern_with_bot_scopes(self):
-        client = AsyncWebClient(base_url=self.mock_api_server_base_url, token="xoxb-valid")
+        client = AsyncWebClient(base_url=self.server_url, token="xoxb-valid")
         authorization = AsyncSingleTeamAuthorization()
         req = AsyncBoltRequest(body="payload={}", headers={})
         req.context["client"] = client
@@ -61,7 +60,7 @@ class TestSingleTeamAuthorization:
     async def test_failure_pattern(self):
         authorization = AsyncSingleTeamAuthorization()
         req = AsyncBoltRequest(body="payload={}", headers={})
-        req.context["client"] = AsyncWebClient(base_url=self.mock_api_server_base_url, token="dummy")
+        req.context["client"] = AsyncWebClient(base_url=self.server_url, token="dummy")
         resp = BoltResponse(status=404)
 
         resp = await authorization.async_process(req=req, resp=resp, next=next)
@@ -73,7 +72,7 @@ class TestSingleTeamAuthorization:
     async def test_failure_pattern_custom_message(self):
         authorization = AsyncSingleTeamAuthorization(user_facing_authorize_error_message="foo")
         req = AsyncBoltRequest(body="payload={}", headers={})
-        req.context["client"] = AsyncWebClient(base_url=self.mock_api_server_base_url, token="dummy")
+        req.context["client"] = AsyncWebClient(base_url=self.server_url, token="dummy")
         resp = BoltResponse(status=404)
 
         resp = await authorization.async_process(req=req, resp=resp, next=next)

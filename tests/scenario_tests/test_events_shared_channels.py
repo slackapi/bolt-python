@@ -29,16 +29,15 @@ def authorize(enterprise_id, team_id, client: WebClient):
 
 class TestEventsSharedChannels:
     signing_secret = "secret"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client: WebClient = WebClient(
-        token=None,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=None,
+            base_url=self.server_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -420,7 +419,7 @@ class TestEventsSharedChannels:
             signing_secret=self.signing_secret,
             authorize=authorize,
         )
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event("app_uninstalled")
         def handler1(say: Say):

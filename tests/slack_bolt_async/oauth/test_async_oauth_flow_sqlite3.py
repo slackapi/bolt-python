@@ -20,7 +20,6 @@ class TestAsyncOAuthFlowSQLite3:
     def setup_teardown(self):
         setup_mock_web_api_server_async(self)
         try:
-            self.mock_api_server_base_url = "http://localhost:8888"
             yield  # run the test here
         finally:
             cleanup_mock_web_api_server_async(self)
@@ -29,9 +28,9 @@ class TestAsyncOAuthFlowSQLite3:
         pass
 
     @pytest.mark.asyncio
-    async def test_instantiation(self):
+    async def test_instantiation(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -41,9 +40,9 @@ class TestAsyncOAuthFlowSQLite3:
         assert oauth_flow.client is not None
 
     @pytest.mark.asyncio
-    async def test_instantiation_token_rotation_expiration_minutes(self):
+    async def test_instantiation_token_rotation_expiration_minutes(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -53,9 +52,9 @@ class TestAsyncOAuthFlowSQLite3:
         assert oauth_flow.settings.authorize.token_rotation_expiration_minutes == 30
 
     @pytest.mark.asyncio
-    async def test_handle_installation(self):
+    async def test_handle_installation(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -67,10 +66,10 @@ class TestAsyncOAuthFlowSQLite3:
         assert "https://slack.com/oauth/v2/authorize?state=" in resp.body
 
     @pytest.mark.asyncio
-    async def test_handle_callback(self):
+    async def test_handle_callback(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            database="./logs/test_db",
-            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
+            database=str(tmp_path / "test_db"),
+            client=AsyncWebClient(base_url=self.server_url),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -88,9 +87,9 @@ class TestAsyncOAuthFlowSQLite3:
         assert "https://www.example.com/completion" in resp.body
 
     @pytest.mark.asyncio
-    async def test_handle_callback_invalid_state(self):
+    async def test_handle_callback_invalid_state(self, tmp_path):
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -105,7 +104,7 @@ class TestAsyncOAuthFlowSQLite3:
         assert resp.status == 400
 
     @pytest.mark.asyncio
-    async def test_handle_callback_using_options(self):
+    async def test_handle_callback_using_options(self, tmp_path):
         async def success(args: AsyncSuccessArgs) -> BoltResponse:
             assert args.request is not None
             return BoltResponse(status=200, body="customized")
@@ -116,8 +115,8 @@ class TestAsyncOAuthFlowSQLite3:
             return BoltResponse(status=502, body="customized")
 
         oauth_flow = AsyncOAuthFlow.sqlite3(
-            client=AsyncWebClient(base_url=self.mock_api_server_base_url),
-            database="./logs/test_db",
+            client=AsyncWebClient(base_url=self.server_url),
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],

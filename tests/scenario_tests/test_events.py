@@ -20,16 +20,15 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestEvents:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.server_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -286,7 +285,7 @@ class TestEvents:
 
     def test_uninstallation_and_revokes(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event("app_uninstalled")
         def handler1(say: Say):
@@ -422,7 +421,7 @@ class TestEvents:
 
     def test_message_subtypes_0(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": "file_share"})
         def handler1(event):
@@ -435,7 +434,7 @@ class TestEvents:
 
     def test_message_subtypes_1(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": re.compile("file_.+")})
         def handler1(event):
@@ -448,7 +447,7 @@ class TestEvents:
 
     def test_message_subtypes_2(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event({"type": "message", "subtype": ["file_share"]})
         def handler1(event):
@@ -461,7 +460,7 @@ class TestEvents:
 
     def test_message_subtypes_3(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
-        app._client = WebClient(token="uninstalled-revoked", base_url=self.mock_api_server_base_url)
+        app._client = WebClient(token="uninstalled-revoked", base_url=self.server_url)
 
         @app.event("message")
         def handler1(event):

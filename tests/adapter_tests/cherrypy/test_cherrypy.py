@@ -28,10 +28,9 @@ class TestCherryPy(helper.CPWebCase):
 
         signing_secret = "secret"
         valid_token = "xoxb-valid"
-        mock_api_server_base_url = "http://localhost:8888"
         web_client = WebClient(
             token=valid_token,
-            base_url=mock_api_server_base_url,
+            base_url=cls.server_url,
         )
         app = App(
             client=web_client,

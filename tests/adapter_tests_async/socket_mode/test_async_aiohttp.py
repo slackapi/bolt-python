@@ -18,16 +18,15 @@ from ...adapter_tests.socket_mode.mock_socket_mode_server import (
 
 class TestSocketModeAiohttp:
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = AsyncWebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = AsyncWebClient(
+            token=self.valid_token,
+            base_url=self.server_url,
+        )
         try:
             yield  # run the test here
         finally:
@@ -36,7 +35,7 @@ class TestSocketModeAiohttp:
 
     @pytest.mark.asyncio
     async def test_events(self):
-        start_socket_mode_server(self, 3021)
+        start_socket_mode_server(self)
 
         app = AsyncApp(client=self.web_client)
 
@@ -64,7 +63,7 @@ class TestSocketModeAiohttp:
             app=app,
         )
         try:
-            handler.client.wss_uri = "ws://localhost:3021/link"
+            handler.client.wss_uri = f"{self.socket_mode_url}/link"
 
             await handler.connect_async()
             await asyncio.sleep(2)  # wait for the message receiver
