@@ -55,6 +55,7 @@ class TestAsyncioListenerRunner:
             headers={"content-type": ["application/json"]},
             context={},
         )
+        tasks_before = set(asyncio_runner._running_listener_tasks)
         response = await build_listener_runner(logger).run(
             request=request,
             response=BoltResponse(status=200, body=""),
@@ -62,12 +63,13 @@ class TestAsyncioListenerRunner:
             listener=listener,
         )
         assert response.status == 200
+        started_tasks = asyncio_runner._running_listener_tasks - tasks_before
 
         gc.collect()
         future = awaited[0]()
         assert future is not None, "the running listener was garbage-collected after ack"
 
         future.set_result(None)
-        await asyncio.gather(*asyncio_runner._running_listener_tasks)
+        await asyncio.gather(*started_tasks)
         assert handled == ["listener_function"]
-        assert asyncio_runner._running_listener_tasks == set(), "a finished listener task was kept"
+        assert started_tasks.isdisjoint(asyncio_runner._running_listener_tasks), "a finished listener task was kept"

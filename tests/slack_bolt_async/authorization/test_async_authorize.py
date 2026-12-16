@@ -25,15 +25,11 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 
 
 class TestAsyncAuthorize:
-    mock_api_server_base_url = "http://localhost:8888"
-    client = AsyncWebClient(
-        base_url=mock_api_server_base_url,
-    )
-
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
+        self.client = AsyncWebClient(base_url=self.mock_api_server_base_url)
         try:
             yield  # run the test here
         finally:

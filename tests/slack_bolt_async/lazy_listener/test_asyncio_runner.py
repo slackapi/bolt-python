@@ -29,7 +29,9 @@ class TestAsyncioLazyListenerRunner:
             headers={"content-type": ["application/json"]},
             context={},
         )
+        tasks_before = set(asyncio_runner._running_lazy_listener_tasks)
         runner.start(function=lazy_listener, request=request)
+        started_tasks = asyncio_runner._running_lazy_listener_tasks - tasks_before
         await asyncio.sleep(0)
 
         gc.collect()
@@ -37,6 +39,8 @@ class TestAsyncioLazyListenerRunner:
         assert future is not None, "the running lazy listener was garbage-collected"
 
         future.set_result(None)
-        await asyncio.gather(*asyncio_runner._running_lazy_listener_tasks)
+        await asyncio.gather(*started_tasks)
         assert handled == ["lazy_listener"]
-        assert asyncio_runner._running_lazy_listener_tasks == set(), "a finished lazy listener task was kept"
+        assert started_tasks.isdisjoint(asyncio_runner._running_lazy_listener_tasks), (
+            "a finished lazy listener task was kept"
+        )
