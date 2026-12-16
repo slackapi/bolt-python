@@ -25,7 +25,6 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestAsyncApp:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):

@@ -19,8 +19,6 @@ from tests.mock_web_api_server import (
 
 
 class TestAuthorize:
-    mock_api_server_base_url = "http://localhost:8888"
-
     def setup_method(self):
         setup_mock_web_api_server(self)
 

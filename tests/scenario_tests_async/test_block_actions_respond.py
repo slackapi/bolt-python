@@ -14,16 +14,15 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestAsyncBlockActionsRespond:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = AsyncWebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
+        self.web_client = AsyncWebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
         try:
             yield  # run the test here
         finally:
@@ -159,7 +158,7 @@ class TestAsyncBlockActionsRespond:
                     "team": "T0G9PQBBK",
                 },
                 "state": {"values": {}},
-                "response_url": "http://localhost:8888/webhook",
+                "response_url": f"{self.mock_api_server_base_url}/webhook",
                 "actions": [
                     {
                         "action_id": "button",

@@ -24,9 +24,9 @@ class TestSocketModeBuiltin:
         setup_mock_web_api_server(self)
         self.web_client = WebClient(
             token="xoxb-api_test",
-            base_url="http://localhost:8888",
+            base_url=self.mock_api_server_base_url,
         )
-        start_socket_mode_server(self, 3011)
+        start_socket_mode_server(self)
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -62,7 +62,7 @@ class TestSocketModeBuiltin:
         )
         try:
             handler.client.ping_pong_trace_enabled = True
-            handler.client.wss_uri = "ws://127.0.0.1:3011/link"
+            handler.client.wss_uri = f"{self.socket_mode_url}/link"
 
             handler.connect()
             assert handler.client.is_connected() is True

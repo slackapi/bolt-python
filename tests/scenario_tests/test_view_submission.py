@@ -124,19 +124,14 @@ response_url_payload_body = {
         "app_installed_team_id": "T111",
         "bot_id": "B111",
     },
-    "response_urls": [
-        {
-            "block_id": "b",
-            "action_id": "a",
-            "channel_id": "C111",
-            "response_url": "http://localhost:8888/webhook",
-        }
-    ],
     "is_enterprise_install": False,
 }
 
 
-raw_response_url_body = f"payload={quote(json.dumps(response_url_payload_body))}"
+def build_response_url_body(response_url: str) -> str:
+    response_urls = [{"block_id": "b", "action_id": "a", "channel_id": "C111", "response_url": response_url}]
+    body = {**response_url_payload_body, "response_urls": response_urls}
+    return f"payload={quote(json.dumps(body))}"
 
 
 connect_channel_payload = {
@@ -194,16 +189,15 @@ def verify_connected_channel(ack, context: BoltContext):
 class TestViewSubmission:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -308,7 +302,7 @@ class TestViewSubmission:
             respond("Hi")
             ack()
 
-        request = self.build_valid_request(raw_response_url_body)
+        request = self.build_valid_request(build_response_url_body(f"{self.mock_api_server_base_url}/webhook"))
         response = app.dispatch(request)
         assert response.status == 200
         assert_auth_test_count(self, 1)

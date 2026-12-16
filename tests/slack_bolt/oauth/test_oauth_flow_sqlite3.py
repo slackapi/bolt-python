@@ -10,17 +10,15 @@ from tests.mock_web_api_server import (
 
 
 class TestOAuthFlowSQLite3:
-    mock_api_server_base_url = "http://localhost:8888"
-
     def setup_method(self):
         setup_mock_web_api_server(self)
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
 
-    def test_instantiation(self):
+    def test_instantiation(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -29,10 +27,10 @@ class TestOAuthFlowSQLite3:
         assert oauth_flow.logger is not None
         assert oauth_flow.client is not None
 
-    def test_handle_installation(self):
+    def test_handle_installation(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
             client=WebClient(base_url=self.mock_api_server_base_url),
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -43,10 +41,10 @@ class TestOAuthFlowSQLite3:
         assert resp.headers.get("content-type") == ["text/html; charset=utf-8"]
         assert "https://slack.com/oauth/v2/authorize?state=" in resp.body
 
-    def test_handle_callback(self):
+    def test_handle_callback(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
             client=WebClient(base_url=self.mock_api_server_base_url),
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -63,10 +61,10 @@ class TestOAuthFlowSQLite3:
         assert resp.status == 200
         assert "https://www.example.com/completion" in resp.body
 
-    def test_handle_callback_invalid_state(self):
+    def test_handle_callback_invalid_state(self, tmp_path):
         oauth_flow = OAuthFlow.sqlite3(
             client=WebClient(base_url=self.mock_api_server_base_url),
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],
@@ -80,7 +78,7 @@ class TestOAuthFlowSQLite3:
         resp = oauth_flow.handle_callback(req)
         assert resp.status == 400
 
-    def test_handle_callback_using_options(self):
+    def test_handle_callback_using_options(self, tmp_path):
         def success(args: SuccessArgs) -> BoltResponse:
             assert args.request is not None
             return BoltResponse(status=200, body="customized")
@@ -92,7 +90,7 @@ class TestOAuthFlowSQLite3:
 
         oauth_flow = OAuthFlow.sqlite3(
             client=WebClient(base_url=self.mock_api_server_base_url),
-            database="./logs/test_db",
+            database=str(tmp_path / "test_db"),
             client_id="111.222",
             client_secret="xxx",
             scopes=["chat:write", "commands"],

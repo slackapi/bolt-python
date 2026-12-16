@@ -35,7 +35,6 @@ class TestAsyncOAuthFlow:
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
         try:
-            self.mock_api_server_base_url = "http://localhost:8888"
             yield  # run the test here
         finally:
             cleanup_mock_web_api_server_async(self)
