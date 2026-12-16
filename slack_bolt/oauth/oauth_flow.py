@@ -331,6 +331,10 @@ class OAuthFlow:
                 bot_id = auth_test["bot_id"]
                 if is_enterprise_install is True:
                     enterprise_url = auth_test.get("url")
+            user_token: Optional[str] = installer.get("access_token")
+            if is_enterprise_install is True and enterprise_url is None and user_token is not None:
+                user_auth_test = self.client.auth_test(token=user_token)
+                enterprise_url = user_auth_test.get("url")
 
             return Installation(
                 app_id=oauth_response.get("app_id"),
@@ -346,7 +350,7 @@ class OAuthFlow:
                 bot_refresh_token=oauth_response.get("refresh_token"),  # since v1.7
                 bot_token_expires_in=oauth_response.get("expires_in"),  # since v1.7
                 user_id=installer.get("id"),  # type: ignore[arg-type]
-                user_token=installer.get("access_token"),
+                user_token=user_token,
                 user_scopes=installer.get("scope"),  # type: ignore[arg-type] # comma-separated string
                 user_refresh_token=installer.get("refresh_token"),  # since v1.7
                 user_token_expires_in=installer.get("expires_in"),  # type: ignore[arg-type] # since v1.7
