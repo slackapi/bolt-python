@@ -284,6 +284,9 @@ class App:
                 bot_only=installation_store_bot_only or False,
                 client=self._client,  # for proxy use cases etc.
                 user_token_resolution=(settings.user_token_resolution if settings is not None else "authed_user"),
+                token_rotation_expiration_minutes=(
+                    settings.token_rotation_expiration_minutes if settings is not None else None
+                ),
             )
 
         self._oauth_flow: Optional[OAuthFlow] = None
