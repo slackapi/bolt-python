@@ -383,3 +383,4 @@ class TestAsyncOAuthFlow:
         assert installation.enterprise_id == "E111"
         assert installation.bot_token is None
         assert installation.user_token == "xoxp-1234"
+        await assert_auth_test_count_async(self, 0)

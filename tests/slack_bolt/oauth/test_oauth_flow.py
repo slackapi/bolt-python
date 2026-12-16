@@ -333,3 +333,4 @@ class TestOAuthFlow:
         assert installation.enterprise_id == "E111"
         assert installation.bot_token is None
         assert installation.user_token == "xoxp-1234"
+        assert_auth_test_count(self, 0)
