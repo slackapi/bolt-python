@@ -65,13 +65,15 @@ el.replaceWith(d);
         self.logger = logger
 
     def start(self, function: Callable[..., Awaitable[None]], request: AsyncBoltRequest) -&gt; None:
-        asyncio.ensure_future(
+        task = asyncio.ensure_future(
             to_runnable_function(
                 internal_func=function,
                 logger=self.logger,
                 request=request,
             )
-        )</code></pre>
+        )
+        _running_lazy_listener_tasks.add(task)
+        task.add_done_callback(_running_lazy_listener_tasks.discard)</code></pre>
 </details>
 <div class="desc"></div>
 <h3>Ancestors</h3>
