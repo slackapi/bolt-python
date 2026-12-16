@@ -1,5 +1,6 @@
 import time
 from concurrent.futures import Executor
+from contextvars import copy_context
 from logging import Logger
 from typing import Optional, Callable
 
@@ -145,7 +146,7 @@ class ThreadListenerRunner:
                             response=response,
                         )
 
-                self.listener_executor.submit(run_ack_function_asynchronously)
+                self.listener_executor.submit(copy_context().run, run_ack_function_asynchronously)
 
             for lazy_func in listener.lazy_functions:
                 if request.lazy_function_name:

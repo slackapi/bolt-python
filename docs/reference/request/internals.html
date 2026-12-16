@@ -506,15 +506,11 @@ el.replaceWith(d);
     if (content_type is not None and content_type == &#34;application/json&#34;) or body.startswith(&#34;{&#34;):
         return json.loads(body)
     else:
-        if &#34;payload&#34; in body:  # This is not JSON format yet
-            params = dict(parse_qsl(body, keep_blank_values=True))
-            payload = params.get(&#34;payload&#34;)
-            if payload is not None:
-                return json.loads(payload)
-            else:
-                return {}
-        else:
-            return dict(parse_qsl(body, keep_blank_values=True))</code></pre>
+        params = dict(parse_qsl(body, keep_blank_values=True))
+        payload = params.get(&#34;payload&#34;)
+        if payload is not None:  # This is not JSON format yet
+            return json.loads(payload)
+        return params</code></pre>
 </details>
 <div class="desc"></div>
 </dd>

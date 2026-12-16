@@ -165,7 +165,9 @@ el.replaceWith(d);
                     finally:
                         await self.listener_completion_handler.handle(request=request, response=response)
 
-                _f: Future = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+                task = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+                _running_listener_tasks.add(task)
+                task.add_done_callback(_running_listener_tasks.discard)
 
             for lazy_func in listener.lazy_functions:
                 if request.lazy_function_name:
@@ -344,7 +346,9 @@ el.replaceWith(d);
                 finally:
                     await self.listener_completion_handler.handle(request=request, response=response)
 
-            _f: Future = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+            task = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+            _running_listener_tasks.add(task)
+            task.add_done_callback(_running_listener_tasks.discard)
 
         for lazy_func in listener.lazy_functions:
             if request.lazy_function_name:
