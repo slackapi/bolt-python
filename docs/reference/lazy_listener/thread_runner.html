@@ -67,13 +67,12 @@ el.replaceWith(d);
         self.executor = executor
 
     def start(self, function: Callable[..., None], request: BoltRequest) -&gt; None:
-        self.executor.submit(
-            build_runnable_function(
-                func=function,
-                logger=self.logger,
-                request=request,
-            )
-        )</code></pre>
+        runnable = build_runnable_function(
+            func=function,
+            logger=self.logger,
+            request=request,
+        )
+        self.executor.submit(copy_context().run, runnable)</code></pre>
 </details>
 <div class="desc"></div>
 <h3>Ancestors</h3>

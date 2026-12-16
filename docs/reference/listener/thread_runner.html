@@ -182,7 +182,7 @@ el.replaceWith(d);
                             response=response,
                         )
 
-                self.listener_executor.submit(run_ack_function_asynchronously)
+                self.listener_executor.submit(copy_context().run, run_ack_function_asynchronously)
 
             for lazy_func in listener.lazy_functions:
                 if request.lazy_function_name:
@@ -380,7 +380,7 @@ el.replaceWith(d);
                         response=response,
                     )
 
-            self.listener_executor.submit(run_ack_function_asynchronously)
+            self.listener_executor.submit(copy_context().run, run_ack_function_asynchronously)
 
         for lazy_func in listener.lazy_functions:
             if request.lazy_function_name:

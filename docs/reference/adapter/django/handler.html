@@ -212,7 +212,7 @@ This handler releases the connections every time a ThreadListenerRunner executio
             finally:
                 release_thread_local_connections(request.context.logger, &#34;lazy-listener-completion&#34;)
 
-        self.executor.submit(wrapped_func)</code></pre>
+        self.executor.submit(copy_context().run, wrapped_func)</code></pre>
 </details>
 <div class="desc"></div>
 <h3>Ancestors</h3>
