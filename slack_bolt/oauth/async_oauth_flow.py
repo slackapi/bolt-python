@@ -335,6 +335,10 @@ class AsyncOAuthFlow:
                 bot_id = auth_test["bot_id"]
                 if is_enterprise_install is True:
                     enterprise_url = auth_test.get("url")
+            user_token: Optional[str] = installer.get("access_token")
+            if is_enterprise_install is True and enterprise_url is None and user_token is not None:
+                user_auth_test = await self.client.auth_test(token=user_token)
+                enterprise_url = user_auth_test.get("url")
 
             return Installation(
                 app_id=oauth_response.get("app_id"),

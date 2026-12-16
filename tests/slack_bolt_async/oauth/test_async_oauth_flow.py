@@ -352,8 +352,6 @@ class TestAsyncOAuthFlow:
 
     @pytest.mark.asyncio
     async def test_run_installation_org_wide_install_without_bot_token(self):
-        # An org-wide install of an app that only asks for user scopes
-        # returns no access_token, so auth.test must not be called
         oauth_flow = AsyncOAuthFlow(
             client=AsyncWebClient(base_url=self.mock_api_server_base_url),
             settings=AsyncOAuthSettings(
@@ -383,4 +381,5 @@ class TestAsyncOAuthFlow:
         assert installation.enterprise_id == "E111"
         assert installation.bot_token is None
         assert installation.user_token == "xoxp-1234"
-        await assert_auth_test_count_async(self, 0)
+        assert installation.enterprise_url == "https://subarachnoid.slack.com/"
+        await assert_auth_test_count_async(self, 1)

@@ -302,8 +302,6 @@ class TestOAuthFlow:
         assert resp.body == "customized"
 
     def test_run_installation_org_wide_install_without_bot_token(self):
-        # An org-wide install of an app that only asks for user scopes
-        # returns no access_token, so auth.test must not be called
         oauth_flow = OAuthFlow(
             client=WebClient(base_url=self.mock_api_server_base_url),
             settings=OAuthSettings(
@@ -333,4 +331,5 @@ class TestOAuthFlow:
         assert installation.enterprise_id == "E111"
         assert installation.bot_token is None
         assert installation.user_token == "xoxp-1234"
-        assert_auth_test_count(self, 0)
+        assert installation.enterprise_url == "https://subarachnoid.slack.com/"
+        assert_auth_test_count(self, 1)
