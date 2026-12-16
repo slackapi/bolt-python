@@ -1,10 +1,13 @@
 import asyncio
+from asyncio import Future
 from logging import Logger
-from typing import Callable, Awaitable
+from typing import Callable, Awaitable, Set
 
 from slack_bolt.lazy_listener.async_internals import to_runnable_function
 from slack_bolt.lazy_listener.async_runner import AsyncLazyListenerRunner
 from slack_bolt.request.async_request import AsyncBoltRequest
+
+_running_lazy_listener_tasks: Set[Future] = set()
 
 
 class AsyncioLazyListenerRunner(AsyncLazyListenerRunner):
@@ -17,10 +20,12 @@ class AsyncioLazyListenerRunner(AsyncLazyListenerRunner):
         self.logger = logger
 
     def start(self, function: Callable[..., Awaitable[None]], request: AsyncBoltRequest) -> None:
-        asyncio.ensure_future(
+        task = asyncio.ensure_future(
             to_runnable_function(
                 internal_func=function,
                 logger=self.logger,
                 request=request,
             )
         )
+        _running_lazy_listener_tasks.add(task)
+        task.add_done_callback(_running_lazy_listener_tasks.discard)

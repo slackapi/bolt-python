@@ -55,8 +55,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class Authorize:
-    &#34;&#34;&#34;This provides authorize function that returns AuthorizeResult
-    for an incoming request from Slack.&#34;&#34;&#34;
+    &#34;&#34;&#34;This provides authorize function that returns AuthorizeResult for an incoming request from Slack.&#34;&#34;&#34;
 
     def __init__(self):
         pass
@@ -75,8 +74,7 @@ el.replaceWith(d);
     ) -&gt; Optional[AuthorizeResult]:
         raise NotImplementedError()</code></pre>
 </details>
-<div class="desc"><p>This provides authorize function that returns AuthorizeResult
-for an incoming request from Slack.</p></div>
+<div class="desc"><p>This provides authorize function that returns AuthorizeResult for an incoming request from Slack.</p></div>
 <h3>Subclasses</h3>
 <ul class="hlist">
 <li><a title="slack_bolt.authorization.authorize.CallableAuthorize" href="#slack_bolt.authorization.authorize.CallableAuthorize">CallableAuthorize</a></li>
@@ -93,9 +91,7 @@ for an incoming request from Slack.</p></div>
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class CallableAuthorize(Authorize):
-    &#34;&#34;&#34;When you pass the `authorize` argument in AsyncApp constructor,
-    This `authorize` implementation will be used.
-    &#34;&#34;&#34;
+    &#34;&#34;&#34;When you pass the `authorize` argument in App constructor, this `authorize` implementation will be used.&#34;&#34;&#34;
 
     def __init__(
         self,
@@ -163,8 +159,7 @@ for an incoming request from Slack.</p></div>
             )
             return None</code></pre>
 </details>
-<div class="desc"><p>When you pass the <code>authorize</code> argument in AsyncApp constructor,
-This <code>authorize</code> implementation will be used.</p></div>
+<div class="desc"><p>When you pass the <code>authorize</code> argument in App constructor, this <code>authorize</code> implementation will be used.</p></div>
 <h3>Ancestors</h3>
 <ul class="hlist">
 <li><a title="slack_bolt.authorization.authorize.Authorize" href="#slack_bolt.authorization.authorize.Authorize">Authorize</a></li>
@@ -181,6 +176,7 @@ This <code>authorize</code> implementation will be used.</p></div>
 </summary>
 <pre><code class="python">class InstallationStoreAuthorize(Authorize):
     &#34;&#34;&#34;If you use the OAuth flow settings, this `authorize` implementation will be used.
+
     As long as your own InstallationStore (or the built-in ones) works as you expect,
     you can expect that the `authorize` layer should work for you without any customization.
     &#34;&#34;&#34;
@@ -423,7 +419,7 @@ This <code>authorize</code> implementation will be used.</p></div>
     # ------------------------------------------------
 
     def _debug_log_for_not_found(self, enterprise_id: Optional[str], team_id: Optional[str]):
-        self.logger.debug(&#34;No installation data found &#34; f&#34;for enterprise_id: {enterprise_id} team_id: {team_id}&#34;)
+        self.logger.debug(f&#34;No installation data found for enterprise_id: {enterprise_id} team_id: {team_id}&#34;)
 
     def _rotate_and_save_tokens_if_necessary(self, installation: Optional[Installation]) -&gt; Optional[Installation]:
         if installation is None or (installation.user_refresh_token is None and installation.bot_refresh_token is None):
@@ -443,8 +439,8 @@ This <code>authorize</code> implementation will be used.</p></div>
             self.installation_store.save(refreshed)
         return refreshed</code></pre>
 </details>
-<div class="desc"><p>If you use the OAuth flow settings, this <code>authorize</code> implementation will be used.
-As long as your own InstallationStore (or the built-in ones) works as you expect,
+<div class="desc"><p>If you use the OAuth flow settings, this <code>authorize</code> implementation will be used.</p>
+<p>As long as your own InstallationStore (or the built-in ones) works as you expect,
 you can expect that the <code>authorize</code> layer should work for you without any customization.</p></div>
 <h3>Ancestors</h3>
 <ul class="hlist">

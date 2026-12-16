@@ -73,11 +73,54 @@ class TestAsyncApp:
         app = AsyncApp(signing_secret="valid", token="xoxb-xxx")
         assert app != None
 
+    def test_token_rotation_expiration_minutes_with_oauth_flow_and_installation_store(self):
+        store = FileInstallationStore()
+        app = AsyncApp(
+            signing_secret="valid",
+            oauth_flow=AsyncOAuthFlow(
+                settings=AsyncOAuthSettings(
+                    client_id="111.222",
+                    client_secret="valid",
+                    installation_store=store,
+                    token_rotation_expiration_minutes=600,
+                )
+            ),
+            installation_store=store,
+        )
+        assert app._async_authorize.token_rotation_expiration_minutes == 600
+
     def test_token_absence(self):
         with pytest.raises(BoltError):
             AsyncApp(signing_secret="valid", token=None)
         with pytest.raises(BoltError):
             AsyncApp(signing_secret="valid", token="")
+
+    def test_slack_api_url_env_sets_base_url(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        app = AsyncApp(
+            signing_secret="valid",
+            token="xoxb-valid",
+        )
+        assert app.client.base_url == "https://qa.slack.com/api/"
+
+    def test_slack_api_url_env_skipped_for_given_client(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        app = AsyncApp(
+            signing_secret="valid",
+            client=AsyncWebClient(
+                token="xoxb-valid",
+                base_url="https://custom.slack.com/api/",
+            ),
+        )
+        assert app.client.base_url == "https://custom.slack.com/api/"
+
+    def test_slack_api_url_env_empty_keeps_default_base_url(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "")
+        app = AsyncApp(
+            signing_secret="valid",
+            token="xoxb-valid",
+        )
+        assert app.client.base_url == "https://slack.com/api/"
 
     # --------------------------
     # multi teams auth

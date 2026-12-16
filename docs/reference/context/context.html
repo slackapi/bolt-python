@@ -181,7 +181,9 @@ el.replaceWith(d);
 
     @property
     def complete(self) -&gt; Complete:
-        &#34;&#34;&#34;`complete()` function for this request. Once a custom function&#39;s state is set to complete,
+        &#34;&#34;&#34;`complete()` function for this request.
+
+        Once a custom function&#39;s state is set to complete,
         any outputs the function returns will be passed along to the next step of its housing workflow,
         or complete the workflow if the function is the last step in a workflow. Additionally,
         any interactivity handlers associated to a function invocation will no longer be invocable.
@@ -205,7 +207,9 @@ el.replaceWith(d);
 
     @property
     def fail(self) -&gt; Fail:
-        &#34;&#34;&#34;`fail()` function for this request. Once a custom function&#39;s state is set to error,
+        &#34;&#34;&#34;`fail()` function for this request.
+
+        Once a custom function&#39;s state is set to error,
         its housing workflow will be interrupted and any provided error message will be passed
         on to the end user through SlackBot. Additionally, any interactivity handlers associated
         to a function invocation will no longer be invocable.
@@ -295,8 +299,9 @@ def handle_button_clicks(context):
 def handle_button_clicks(ack):
     ack()
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p>Callable <code>ack()</code> function</p></div>
+<p>Returns
+-----=
+Callable <code>ack()</code> function</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.client"><code class="name">prop <span class="ident">client</span> : slack_sdk.web.client.WebClient</code></dt>
 <dd>
@@ -346,8 +351,9 @@ def handle_events(client, context):
         text="Thanks!",
     )
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p><code>WebClient</code> instance</p></div>
+<p>Returns
+-----=
+<code>WebClient</code> instance</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.complete"><code class="name">prop <span class="ident">complete</span> : <a title="slack_bolt.context.complete.complete.Complete" href="complete/complete.html#slack_bolt.context.complete.complete.Complete">Complete</a></code></dt>
 <dd>
@@ -357,7 +363,9 @@ def handle_events(client, context):
 </summary>
 <pre><code class="python">@property
 def complete(self) -&gt; Complete:
-    &#34;&#34;&#34;`complete()` function for this request. Once a custom function&#39;s state is set to complete,
+    &#34;&#34;&#34;`complete()` function for this request.
+
+    Once a custom function&#39;s state is set to complete,
     any outputs the function returns will be passed along to the next step of its housing workflow,
     or complete the workflow if the function is the last step in a workflow. Additionally,
     any interactivity handlers associated to a function invocation will no longer be invocable.
@@ -379,7 +387,8 @@ def complete(self) -&gt; Complete:
         self[&#34;complete&#34;] = Complete(client=self.client, function_execution_id=self.function_execution_id)
     return self[&#34;complete&#34;]</code></pre>
 </details>
-<div class="desc"><p><code>complete()</code> function for this request. Once a custom function's state is set to complete,
+<div class="desc"><p><code>complete()</code> function for this request.</p>
+<p>Once a custom function's state is set to complete,
 any outputs the function returns will be passed along to the next step of its housing workflow,
 or complete the workflow if the function is the last step in a workflow. Additionally,
 any interactivity handlers associated to a function invocation will no longer be invocable.</p>
@@ -393,8 +402,9 @@ def handle_button_clicks(context):
     context.ack()
     context.complete(outputs={"stringReverse":"olleh"})
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p>Callable <code>complete()</code> function</p></div>
+<p>Returns
+-----=
+Callable <code>complete()</code> function</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.fail"><code class="name">prop <span class="ident">fail</span> : <a title="slack_bolt.context.fail.fail.Fail" href="fail/fail.html#slack_bolt.context.fail.fail.Fail">Fail</a></code></dt>
 <dd>
@@ -404,7 +414,9 @@ def handle_button_clicks(context):
 </summary>
 <pre><code class="python">@property
 def fail(self) -&gt; Fail:
-    &#34;&#34;&#34;`fail()` function for this request. Once a custom function&#39;s state is set to error,
+    &#34;&#34;&#34;`fail()` function for this request.
+
+    Once a custom function&#39;s state is set to error,
     its housing workflow will be interrupted and any provided error message will be passed
     on to the end user through SlackBot. Additionally, any interactivity handlers associated
     to a function invocation will no longer be invocable.
@@ -426,7 +438,8 @@ def fail(self) -&gt; Fail:
         self[&#34;fail&#34;] = Fail(client=self.client, function_execution_id=self.function_execution_id)
     return self[&#34;fail&#34;]</code></pre>
 </details>
-<div class="desc"><p><code>fail()</code> function for this request. Once a custom function's state is set to error,
+<div class="desc"><p><code>fail()</code> function for this request.</p>
+<p>Once a custom function's state is set to error,
 its housing workflow will be interrupted and any provided error message will be passed
 on to the end user through SlackBot. Additionally, any interactivity handlers associated
 to a function invocation will no longer be invocable.</p>
@@ -440,8 +453,9 @@ def handle_button_clicks(context):
     context.ack()
     context.fail(error="something went wrong")
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p>Callable <code>fail()</code> function</p></div>
+<p>Returns
+-----=
+Callable <code>fail()</code> function</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.get_thread_context"><code class="name">prop <span class="ident">get_thread_context</span> : <a title="slack_bolt.context.get_thread_context.get_thread_context.GetThreadContext" href="get_thread_context/get_thread_context.html#slack_bolt.context.get_thread_context.get_thread_context.GetThreadContext">GetThreadContext</a> | None</code></dt>
 <dd>
@@ -512,8 +526,9 @@ def handle_button_clicks(ack, respond):
     ack()
     respond("Hi!")
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p>Callable <code>respond()</code> function</p></div>
+<p>Returns
+-----=
+Callable <code>respond()</code> function</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.save_thread_context"><code class="name">prop <span class="ident">save_thread_context</span> : <a title="slack_bolt.context.save_thread_context.save_thread_context.SaveThreadContext" href="save_thread_context/save_thread_context.html#slack_bolt.context.save_thread_context.save_thread_context.SaveThreadContext">SaveThreadContext</a> | None</code></dt>
 <dd>
@@ -567,8 +582,9 @@ def handle_button_clicks(ack, say):
     ack()
     say("Hi!")
 </code></pre>
-<h2 id="returns">Returns</h2>
-<p>Callable <code>say()</code> function</p></div>
+<p>Returns
+-----=
+Callable <code>say()</code> function</p></div>
 </dd>
 <dt id="slack_bolt.context.context.BoltContext.say_stream"><code class="name">prop <span class="ident">say_stream</span> : <a title="slack_bolt.context.say_stream.say_stream.SayStream" href="say_stream/say_stream.html#slack_bolt.context.say_stream.say_stream.SayStream">SayStream</a> | None</code></dt>
 <dd>

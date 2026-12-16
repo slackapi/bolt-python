@@ -408,10 +408,9 @@ Refer to <a href="https://api.slack.com/methods/workflows.updateStep">https://ap
         app_name: Optional[str] = None,
         base_logger: Optional[Logger] = None,
     ):
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
 
         Args:
             callback_id: The callback_id for this step from app
@@ -450,10 +449,9 @@ Refer to <a href="https://api.slack.com/methods/workflows.updateStep">https://ap
 
     @classmethod
     def builder(cls, callback_id: Union[str, Pattern], base_logger: Optional[Logger] = None) -&gt; WorkflowStepBuilder:
-        &#34;&#34;&#34;
-        Deprecated:
-            Steps from apps for legacy workflows are now deprecated.
-            Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
+        &#34;&#34;&#34;Deprecated: Steps from apps for legacy workflows are now deprecated.
+
+        Use new custom steps: https://docs.slack.dev/workflows/workflow-steps/
         &#34;&#34;&#34;
         return WorkflowStepBuilder(
             callback_id,
@@ -544,11 +542,11 @@ Refer to <a href="https://api.slack.com/methods/workflows.updateStep">https://ap
         else:
             raise ValueError(f&#34;Invalid name {name}&#34;)</code></pre>
 </details>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
-<h2 id="args">Args</h2>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>callback_id</code></strong></dt>
 <dd>The callback_id for this step from app</dd>
 <dt><strong><code>edit</code></strong></dt>
@@ -596,9 +594,8 @@ When it's a list, the first one is responsible for ack() while the rest are lazy
 <span>def <span class="ident">builder</span></span>(<span>callback_id: str | Pattern, base_logger: logging.Logger | None = None) ‑> <a title="slack_bolt.workflows.step.step.WorkflowStepBuilder" href="step.html#slack_bolt.workflows.step.step.WorkflowStepBuilder">WorkflowStepBuilder</a></span>
 </code></dt>
 <dd>
-<div class="desc"><h2 id="deprecated">Deprecated</h2>
-<p>Steps from apps for legacy workflows are now deprecated.
-Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p></div>
+<div class="desc"><p>Deprecated: Steps from apps for legacy workflows are now deprecated.</p>
+<p>Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/">https://docs.slack.dev/workflows/workflow-steps/</a></p></div>
 </dd>
 </dl>
 </dd>
@@ -612,7 +609,7 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class WorkflowStepMiddleware(Middleware):
-    &#34;&#34;&#34;Base middleware for step from app specific ones&#34;&#34;&#34;
+    &#34;&#34;&#34;Base middleware for step from app specific ones.&#34;&#34;&#34;
 
     def __init__(self, step: WorkflowStep):
         self.step = step
@@ -660,7 +657,7 @@ Use new custom steps: <a href="https://docs.slack.dev/workflows/workflow-steps/"
             listener=listener,
         )</code></pre>
 </details>
-<div class="desc"><p>Base middleware for step from app specific ones</p></div>
+<div class="desc"><p>Base middleware for step from app specific ones.</p></div>
 <h3>Ancestors</h3>
 <ul class="hlist">
 <li><a title="slack_bolt.middleware.middleware.Middleware" href="../../middleware/middleware.html#slack_bolt.middleware.middleware.Middleware">Middleware</a></li>

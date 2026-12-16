@@ -1,5 +1,6 @@
 import copy
 import inspect
+import os
 import sys
 from logging import Logger
 from typing import Optional, Union, Dict, Any, Sequence, Callable, List
@@ -13,6 +14,7 @@ from slack_bolt.version import __version__ as bolt_version
 
 def create_web_client(token: Optional[str] = None, logger: Optional[Logger] = None) -> WebClient:
     return WebClient(
+        base_url=os.environ.get("SLACK_API_URL") or WebClient.BASE_URL,
         token=token,
         logger=logger,
         user_agent_prefix=f"Bolt/{bolt_version}",

@@ -57,6 +57,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">class AsyncArgs:
     &#34;&#34;&#34;All the arguments in this class are available in any middleware / listeners.
+
     You can inject the named variables in the argument list in arbitrary order.
 
         @app.action(&#34;link_button&#34;)
@@ -210,8 +211,8 @@ el.replaceWith(d);
         self.next: Callable[[], Awaitable[None]] = next
         self.next_: Callable[[], Awaitable[None]] = next</code></pre>
 </details>
-<div class="desc"><p>All the arguments in this class are available in any middleware / listeners.
-You can inject the named variables in the argument list in arbitrary order.</p>
+<div class="desc"><p>All the arguments in this class are available in any middleware / listeners.</p>
+<p>You can inject the named variables in the argument list in arbitrary order.</p>
 <pre><code>@app.action("link_button")
 async def handle_buttons(ack, respond, logger, context, body, client):
     logger.info(f"request body: {body}")

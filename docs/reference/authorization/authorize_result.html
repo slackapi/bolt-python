@@ -56,7 +56,7 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class AuthorizeResult(dict):
-    &#34;&#34;&#34;Authorize function call result&#34;&#34;&#34;
+    &#34;&#34;&#34;Authorize function call result.&#34;&#34;&#34;
 
     enterprise_id: Optional[str]
     team_id: Optional[str]
@@ -91,7 +91,8 @@ el.replaceWith(d);
         user_token: Optional[str] = None,
         user_scopes: Optional[Union[Sequence[str], str]] = None,
     ):
-        &#34;&#34;&#34;
+        &#34;&#34;&#34;Initialize the authorize function call result.
+
         Args:
             enterprise_id: Organization ID (Enterprise Grid) starting with `E`
             team_id: Workspace ID starting with `T`
@@ -104,7 +105,7 @@ el.replaceWith(d);
             user_id: The request user ID
             user: The request user&#39;s name
             user_token: User access token starting with `xoxp-`
-            user_scopes: The scopes associated wth the user token
+            user_scopes: The scopes associated with the user token
         &#34;&#34;&#34;
         self[&#34;enterprise_id&#34;] = self.enterprise_id = enterprise_id
         self[&#34;team_id&#34;] = self.team_id = team_id
@@ -160,9 +161,11 @@ el.replaceWith(d);
             user_scopes=user_scopes,
         )</code></pre>
 </details>
-<div class="desc"><p>Authorize function call result</p>
-<h2 id="args">Args</h2>
+<div class="desc"><p>Authorize function call result.</p>
+<p>Initialize the authorize function call result.</p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>enterprise_id</code></strong></dt>
 <dd>Organization ID (Enterprise Grid) starting with <code>E</code></dd>
 <dt><strong><code>team_id</code></strong></dt>
@@ -186,7 +189,7 @@ el.replaceWith(d);
 <dt><strong><code>user_token</code></strong></dt>
 <dd>User access token starting with <code>xoxp-</code></dd>
 <dt><strong><code>user_scopes</code></strong></dt>
-<dd>The scopes associated wth the user token</dd>
+<dd>The scopes associated with the user token</dd>
 </dl></div>
 <h3>Ancestors</h3>
 <ul class="hlist">
