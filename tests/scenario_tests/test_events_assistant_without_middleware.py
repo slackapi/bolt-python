@@ -61,7 +61,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=thread_started_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_thread_context_changed(self):
         app = App(client=self.web_client)
@@ -90,7 +90,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=thread_context_changed_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_user_message(self):
         app = App(client=self.web_client)
@@ -124,7 +124,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=user_message_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_user_message_with_assistant_thread(self):
         app = App(client=self.web_client)
@@ -158,7 +158,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=user_message_event_body_with_assistant_thread, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_message_changed(self):
         app = App(client=self.web_client)
@@ -186,7 +186,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=message_changed_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_channel_user_message(self):
         app = App(client=self.web_client)
@@ -214,7 +214,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=channel_user_message_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_channel_message_changed(self):
         app = App(client=self.web_client)
@@ -242,7 +242,7 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=channel_message_changed_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_assistant_events_conversation_kwargs_disabled(self):
         app = App(client=self.web_client, attaching_conversation_kwargs_enabled=False)
@@ -261,4 +261,4 @@ class TestEventsAssistantWithoutMiddleware:
         request = BoltRequest(body=thread_started_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True

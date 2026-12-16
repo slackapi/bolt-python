@@ -16,7 +16,7 @@ current_py=$(python --version | sed -E 's/Python ([0-9]+\.[0-9]+).*/\1/')
 
 ./scripts/format.sh --no-install
 ./scripts/lint.sh --no-install
-pytest $test_target
+pytest -n auto --dist loadgroup $test_target
 
 if [[ "$current_py" == "$LATEST_SUPPORTED_PY" ]]; then
     ./scripts/run_mypy.sh --no-install
