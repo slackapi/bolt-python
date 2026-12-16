@@ -354,7 +354,7 @@ class AsyncOAuthFlow:
                 bot_refresh_token=oauth_response.get("refresh_token"),  # since v1.7
                 bot_token_expires_in=oauth_response.get("expires_in"),  # since v1.7
                 user_id=installer.get("id"),  # type: ignore[arg-type]
-                user_token=installer.get("access_token"),
+                user_token=user_token,
                 user_scopes=installer.get("scope"),  # type: ignore[arg-type]# comma-separated string
                 user_refresh_token=installer.get("refresh_token"),  # since v1.7
                 user_token_expires_in=installer.get("expires_in"),  # type: ignore[arg-type] # since v1.7
