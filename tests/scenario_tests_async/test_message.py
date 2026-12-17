@@ -113,6 +113,22 @@ class TestAsyncMessage:
         await assert_received_request_count_async(self, "/chat.postMessage", 1)
 
     @pytest.mark.asyncio
+    async def test_all_message_matching_accepts_file_without_text(self):
+        app = AsyncApp(client=self.web_client, signing_secret=self.signing_secret, process_before_response=True)
+        received = []
+
+        @app.message()
+        async def handle_file(message):
+            received.append(message["files"][0]["id"])
+
+        event = {**message_body2["event"], "text": "", "files": [{"id": "F123"}]}
+        request = self.build_request_from_body({**message_body2, "event": event})
+        response = await app.async_dispatch(request)
+
+        assert response.status == 200
+        assert received == ["F123"]
+
+    @pytest.mark.asyncio
     async def test_string_keyword_capturing(self):
         app = AsyncApp(
             client=self.web_client,
