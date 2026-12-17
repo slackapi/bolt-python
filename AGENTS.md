@@ -31,6 +31,8 @@ source .venv/bin/activate
 ./scripts/install.sh
 ```
 
+`./scripts/install.sh` pip-installs uv, pinned in `requirements/uv.txt`, into the active environment, then installs the project and the rest with `python -m uv pip install`; Python 3.7, which uv can't be installed on, uses pip. Pass requirements files to install only those (`./scripts/install.sh requirements/test.txt`), as CI does.
+
 ## Common Commands
 
 ### Pre-submission Checklist
@@ -217,6 +219,7 @@ The core package has a **single required runtime dependency**: `slack_sdk` (defi
 - `test.txt` -- test deps without async (`pytest`, `pytest-cov`)
 - `test_adapter.txt` -- adapter-specific test deps (`moto`, `boddle`, `sanic-testing`)
 - `dev_tools.txt` -- dev tools (`mypy`, `ruff`)
+- `uv.txt` -- pins `uv`, which `./scripts/install.sh` uses on Python 3.8+
 
 When adding a new dependency: add it to the appropriate `requirements/*.txt` file with version constraints, never to `pyproject.toml` `dependencies` (unless it's a core runtime dep, which is very rare).
 
