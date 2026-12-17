@@ -133,6 +133,8 @@ The core package depends ONLY on `slack_sdk` (defined in `pyproject.toml`). Neve
 
 Never edit `docs/reference/` by hand. pdoc generates it from the docstrings in `slack_bolt/` with `./scripts/generate_api_docs.sh` during a release. Change the docstrings and leave the regeneration to the release commit.
 
+Docstrings are for the public interface only: what developers call, import, or implement (like `App` and `BoltContext` methods, or `Middleware`). Leave internal logic without one: pdoc publishes every name without a leading `_`, and internal helpers (often in `internals.py`) predate the `_` prefix convention, so a docstring makes them read as public API. Don't remove existing docstrings in passing.
+
 ## Architecture
 
 ### Request Processing Pipeline
