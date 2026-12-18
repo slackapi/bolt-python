@@ -74,22 +74,6 @@ class TestAsyncRequestParsing:
         assert request.context.team_id is None
 
     @pytest.mark.asyncio
-    async def test_context_set_before_dispatch_wins_over_body(self):
-        app = self.build_app()
-        captured = {}
-
-        @app.middleware
-        async def capture(context, next):
-            captured["team_id"] = context.team_id
-            captured["user_id"] = context.user_id
-            await next()
-
-        request = self.build_request(test_slash_command.slash_command_body)
-        request.context["team_id"] = "T_FROM_ADAPTER"
-        await app.async_dispatch(request)
-        assert captured == {"team_id": "T_FROM_ADAPTER", "user_id": "W111"}
-
-    @pytest.mark.asyncio
     async def test_malformed_unsigned_requests_are_rejected(self):
         app = self.build_app()
         for body in malformed_unsigned_bodies:

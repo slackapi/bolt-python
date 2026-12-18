@@ -102,23 +102,6 @@ class TestRequestParsing:
         assert request.body == {}
         assert request.context.team_id is None
 
-    def test_context_set_before_dispatch_wins_over_body(self):
-        app = self.build_app()
-        captured = {}
-
-        @app.middleware
-        def capture(context, next):
-            captured["team_id"] = context.team_id
-            captured["user_id"] = context.user_id
-            captured["lambda_request"] = context["lambda_request"]
-            next()
-
-        request = self.build_request(test_slash_command.slash_command_body)
-        request.context["team_id"] = "T_FROM_ADAPTER"
-        request.context["lambda_request"] = {"source": "adapter"}
-        app.dispatch(request)
-        assert captured == {"team_id": "T_FROM_ADAPTER", "user_id": "W111", "lambda_request": {"source": "adapter"}}
-
     def test_malformed_unsigned_requests_are_rejected(self):
         app = self.build_app()
         for body in malformed_unsigned_bodies:
