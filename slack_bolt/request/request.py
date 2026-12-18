@@ -5,6 +5,7 @@ from slack_bolt.error import BoltError
 from slack_bolt.request.internals import (
     parse_query,
     build_normalized_headers,
+    build_context,
     extract_content_type,
     error_message_raw_body_required_in_http_mode,
 )
@@ -59,7 +60,7 @@ class BoltRequest:
         self.content_type = extract_content_type(self.headers)
 
         self.body = body if isinstance(body, dict) else {}
-        self.context = BoltContext(context if context else {})
+        self.context = build_context(BoltContext(context if context else {}), self.body)
         self.lazy_only = bool(self.headers.get("x-slack-bolt-lazy-only", [False])[0])
         self.lazy_function_name = self.headers.get("x-slack-bolt-lazy-function-name", [None])[0]
         self.mode = mode

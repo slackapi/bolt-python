@@ -102,6 +102,12 @@ class TestRequestParsing:
         assert request.body == {}
         assert request.context.team_id is None
 
+    def test_socket_mode_request_builds_its_context(self):
+        request = BoltRequest(
+            body={"type": "event_callback", "team_id": "T111", "event": {"type": "app_mention"}}, mode="socket_mode"
+        )
+        assert request.context.team_id == "T111"
+
     def test_malformed_unsigned_requests_are_rejected(self):
         app = self.build_app()
         for body in malformed_unsigned_bodies:

@@ -2,6 +2,7 @@ from typing import Dict, Optional, Union, Any, Sequence
 
 from slack_bolt.context.async_context import AsyncBoltContext
 from slack_bolt.error import BoltError
+from slack_bolt.request.async_internals import build_async_context
 from slack_bolt.request.internals import (
     parse_query,
     build_normalized_headers,
@@ -59,7 +60,7 @@ class AsyncBoltRequest:
         self.content_type = extract_content_type(self.headers)
 
         self.body = body if isinstance(body, dict) else {}
-        self.context = AsyncBoltContext(context if context else {})
+        self.context = build_async_context(AsyncBoltContext(context if context else {}), self.body)
         self.lazy_only = bool(self.headers.get("x-slack-bolt-lazy-only", [False])[0])
         self.lazy_function_name = self.headers.get("x-slack-bolt-lazy-function-name", [None])[0]
         self.mode = mode

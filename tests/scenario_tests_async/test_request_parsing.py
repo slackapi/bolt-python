@@ -74,6 +74,13 @@ class TestAsyncRequestParsing:
         assert request.context.team_id is None
 
     @pytest.mark.asyncio
+    async def test_socket_mode_request_builds_its_context(self):
+        request = AsyncBoltRequest(
+            body={"type": "event_callback", "team_id": "T111", "event": {"type": "app_mention"}}, mode="socket_mode"
+        )
+        assert request.context.team_id == "T111"
+
+    @pytest.mark.asyncio
     async def test_malformed_unsigned_requests_are_rejected(self):
         app = self.build_app()
         for body in malformed_unsigned_bodies:
