@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="generator" content="pdoc3 0.11.6">
 <title>slack_bolt.listener_matcher API documentation</title>
-<meta name="description" content="A listener matcher is a simplified version of listener middleware.
-A listener matcher function returns bool value instead of `next()` method …">
+<meta name="description" content="A listener matcher is a simplified version of listener middleware …">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
@@ -37,8 +36,8 @@ el.replaceWith(d);
 <h1 class="title">Module <code>slack_bolt.listener_matcher</code></h1>
 </header>
 <section id="section-intro">
-<p>A listener matcher is a simplified version of listener middleware.
-A listener matcher function returns bool value instead of <code>next()</code> method invocation inside.
+<p>A listener matcher is a simplified version of listener middleware.</p>
+<p>A listener matcher function returns bool value instead of <code>next()</code> method invocation inside.
 This interface enables developers to utilize simple predicate functions for additional listener conditions.</p>
 </section>
 <section>
@@ -190,15 +189,17 @@ def matches(self, req: BoltRequest, resp: BoltResponse) -&gt; bool:
     raise NotImplementedError()</code></pre>
 </details>
 <div class="desc"><p>Matches against the request and returns True if matched.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>req</code></strong></dt>
 <dd>The request</dd>
 <dt><strong><code>resp</code></strong></dt>
 <dd>The response</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>True if matched.</p></div>
+<p>Returns
+-----=
+True if matched.</p></div>
 </dd>
 </dl>
 </dd>

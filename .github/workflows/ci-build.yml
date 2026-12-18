@@ -45,16 +45,11 @@ jobs:
         with:
           python-version: ${{ env.LATEST_SUPPORTED_PY }}
       - name: Install synchronous dependencies
-        run: |
-          pip install -U pip
-          pip install -U .
-          pip install -r requirements/dev_tools.txt
+        run: ./scripts/install.sh requirements/dev_tools.txt
       - name: Type check synchronous modules
         run: mypy --config-file pyproject.toml --exclude "async_|/adapter/"
       - name: Install async and adapter dependencies
-        run: |
-          pip install -r requirements/async_dev.txt
-          pip install -r requirements/adapter_dev.txt
+        run: ./scripts/install.sh requirements/async_dev.txt requirements/adapter_dev.txt
       - name: Type check all modules
         run: mypy --config-file pyproject.toml
 
@@ -86,45 +81,38 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install synchronous dependencies
-        run: |
-          pip install -U pip
-          pip install .
-          pip install -r requirements/test.txt
+        run: ./scripts/install.sh requirements/test.txt
       - name: Run tests without aiohttp
         run: |
-          pytest tests/slack_bolt/ --junitxml=reports/test_slack_bolt.xml
-          pytest tests/scenario_tests/ --junitxml=reports/test_scenario.xml
+          pytest -n auto --dist loadgroup tests/slack_bolt/ --junitxml=reports/test_slack_bolt.xml
+          pytest -n auto --dist loadgroup tests/scenario_tests/ --junitxml=reports/test_scenario.xml
       - name: Install adapter dependencies
-        run: |
-          pip install -r requirements/adapter_dev.txt
-          pip install -r requirements/test_adapter.txt
+        run: ./scripts/install.sh requirements/adapter_dev.txt requirements/test_adapter.txt
       - name: Run tests for HTTP Mode adapters
         run: |
-          pytest tests/adapter_tests/ \
+          pytest -n auto --dist loadgroup tests/adapter_tests/ \
           --ignore=tests/adapter_tests/socket_mode/ \
           --ignore=tests/adapter_tests/asgi/ \
           --junitxml=reports/test_adapter.xml
       - name: Install async dependencies
-        run: |
-          pip install -r requirements/async_dev.txt
+        run: ./scripts/install.sh requirements/async_dev.txt
       - name: Run tests for Socket Mode adapters
         run: |
           # Requires async test dependencies
-          pytest tests/adapter_tests/socket_mode/ --junitxml=reports/test_adapter_socket_mode.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests/socket_mode/ --junitxml=reports/test_adapter_socket_mode.xml
       - name: Install all dependencies
-        run: |
-          pip install -r requirements/test_async.txt
+        run: ./scripts/install.sh requirements/test_async.txt
       - name: Run tests for HTTP Mode adapters (ASGI)
         run: |
           # Requires async test dependencies
-          pytest tests/adapter_tests/asgi/ --junitxml=reports/test_adapter_asgi.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests/asgi/ --junitxml=reports/test_adapter_asgi.xml
       - name: Run tests for HTTP Mode adapters (asyncio-based libraries)
         run: |
-          pytest tests/adapter_tests_async/ --junitxml=reports/test_adapter_async.xml
+          pytest -n auto --dist loadgroup tests/adapter_tests_async/ --junitxml=reports/test_adapter_async.xml
       - name: Run asynchronous tests
         run: |
-          pytest tests/slack_bolt_async/ --junitxml=reports/test_slack_bolt_async.xml
-          pytest tests/scenario_tests_async/ --junitxml=reports/test_scenario_async.xml
+          pytest -n auto --dist loadgroup tests/slack_bolt_async/ --junitxml=reports/test_slack_bolt_async.xml
+          pytest -n auto --dist loadgroup tests/scenario_tests_async/ --junitxml=reports/test_scenario_async.xml
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -153,15 +141,10 @@ jobs:
         with:
           python-version: ${{ env.LATEST_SUPPORTED_PY }}
       - name: Install dependencies
-        run: |
-          pip install -U pip
-          pip install .
-          pip install -r requirements/adapter_dev.txt
-          pip install -r requirements/test_async.txt
-          pip install -r requirements/test_adapter.txt
+        run: ./scripts/install.sh requirements/adapter_dev.txt requirements/test_async.txt requirements/test_adapter.txt
       - name: Run all tests for codecov
         run: |
-          pytest --cov=./slack_bolt/ --cov-report=xml
+          pytest -n auto --dist loadgroup --cov=./slack_bolt/ --cov-report=xml
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
@@ -178,9 +161,11 @@ jobs:
       - typecheck
       - unittest
     if: ${{ !success() && github.ref == 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
+    permissions:
+      contents: read
     steps:
       - name: Send notifications of failing tests
-        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           errors: true
           webhook: ${{ secrets.SLACK_REGRESSION_FAILURES_WEBHOOK_URL }}

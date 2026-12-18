@@ -1,4 +1,5 @@
 import cherrypy
+import pytest
 from cherrypy.test import helper
 from slack_sdk.signature import SignatureVerifier
 from slack_sdk.web import WebClient
@@ -7,6 +8,8 @@ from slack_bolt.adapter.cherrypy import SlackRequestHandler
 from slack_bolt.app import App
 from slack_bolt.oauth.oauth_settings import OAuthSettings
 from tests.utils import remove_os_env_temporarily, restore_os_env
+
+pytestmark = pytest.mark.xdist_group("cherrypy")
 
 
 class TestCherryPy(helper.CPWebCase):

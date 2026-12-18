@@ -1,22 +1,30 @@
 #!/bin/bash
-# Installs all dependencies of the project
 # ./scripts/install.sh
+# Installs the project and its dependencies
+# all: ./scripts/install.sh
+# specific files: ./scripts/install.sh requirements/test.txt
 
-script_dir=`dirname $0`
+set -e
+
+script_dir=$(dirname $0)
 cd ${script_dir}/..
 rm -rf ./slack_bolt.egg-info
 
-# Update pip to prevent warnings
-pip install -U pip
+if [ $# -eq 0 ]; then
+    set -- requirements/test_async.txt requirements/adapter_dev.txt requirements/test_adapter.txt requirements/dev_tools.txt
+fi
+requirements=(-e .)
+for file in "$@"; do
+    requirements+=(-r "$file")
+done
 
 # The package causes a conflict with moto
-pip uninstall python-lambda
+python -m pip uninstall -y python-lambda
 
-pip install -U -e .
-pip install -U -r requirements/test_async.txt
-pip install -U -r requirements/adapter_dev.txt
-pip install -U -r requirements/test_adapter.txt
-pip install -U -r requirements/dev_tools.txt
-
-# To avoid errors due to the old versions of click forced by Chalice
-pip install -U pip click
+if python -c 'import sys; sys.exit(sys.version_info < (3, 8))'; then
+    python -m pip install -r requirements/uv.txt
+    python -m uv pip install -U "${requirements[@]}"
+else
+    python -m pip install -U pip
+    python -m pip install -U "${requirements[@]}"
+fi

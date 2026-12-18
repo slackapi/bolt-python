@@ -1,4 +1,5 @@
 import logging
+from contextvars import copy_context
 from logging import Logger
 from threading import current_thread, Thread
 from typing import Optional, Callable
@@ -107,7 +108,7 @@ class DjangoThreadLazyListenerRunner(ThreadLazyListenerRunner):
             finally:
                 release_thread_local_connections(request.context.logger, "lazy-listener-completion")
 
-        self.executor.submit(wrapped_func)
+        self.executor.submit(copy_context().run, wrapped_func)
 
 
 class SlackRequestHandler:

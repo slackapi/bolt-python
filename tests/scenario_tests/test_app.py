@@ -20,15 +20,14 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestApp:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -103,6 +102,36 @@ class TestApp:
         )
         assert app is not None
 
+    def test_slack_api_url_env_sets_base_url(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        app = App(
+            signing_secret="valid",
+            token="xoxb-valid",
+            token_verification_enabled=False,
+        )
+        assert app.client.base_url == "https://qa.slack.com/api/"
+
+    def test_slack_api_url_env_skipped_for_given_client(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "https://qa.slack.com/api/")
+        app = App(
+            signing_secret="valid",
+            client=WebClient(
+                token="xoxb-valid",
+                base_url="https://custom.slack.com/api/",
+            ),
+            token_verification_enabled=False,
+        )
+        assert app.client.base_url == "https://custom.slack.com/api/"
+
+    def test_slack_api_url_env_empty_keeps_default_base_url(self, monkeypatch):
+        monkeypatch.setenv("SLACK_API_URL", "")
+        app = App(
+            signing_secret="valid",
+            token="xoxb-valid",
+            token_verification_enabled=False,
+        )
+        assert app.client.base_url == "https://slack.com/api/"
+
     # --------------------------
     # multi teams auth
     # --------------------------
@@ -167,6 +196,22 @@ class TestApp:
 
         with pytest.raises(BoltError):
             App(signing_secret="valid", authorize=authorize, oauth_flow=oauth_flow)
+
+    def test_token_rotation_expiration_minutes_with_oauth_flow_and_installation_store(self):
+        store = FileInstallationStore()
+        app = App(
+            signing_secret="valid",
+            oauth_flow=OAuthFlow(
+                settings=OAuthSettings(
+                    client_id="111.222",
+                    client_secret="valid",
+                    installation_store=store,
+                    token_rotation_expiration_minutes=600,
+                )
+            ),
+            installation_store=store,
+        )
+        assert app._authorize.token_rotation_expiration_minutes == 600
 
     def test_installation_store_conflicts(self):
         store1 = FileInstallationStore()

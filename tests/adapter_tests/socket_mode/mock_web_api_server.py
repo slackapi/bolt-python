@@ -12,6 +12,7 @@ from urllib.parse import urlparse, parse_qs
 
 class MockHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 1
     default_request_version = "HTTP/1.1"
     logger = logging.getLogger(__name__)
 
@@ -116,18 +117,12 @@ class MockHandler(SimpleHTTPRequestHandler):
 
 
 class MockServerThread(threading.Thread):
-    def __init__(self, test: TestCase, handler: Type[SimpleHTTPRequestHandler] = MockHandler):
+    def __init__(self, handler: Type[SimpleHTTPRequestHandler] = MockHandler):
         threading.Thread.__init__(self)
-        self.handler = handler
-        self.test = test
+        self.server = HTTPServer(("127.0.0.1", 0), handler)
+        self.mock_api_server_base_url = f"http://127.0.0.1:{self.server.server_address[1]}"
 
     def run(self):
-        self.server = HTTPServer(("localhost", 8888), self.handler)
-        self.test.server_url = "http://localhost:8888"
-        self.test.host, self.test.port = self.server.socket.getsockname()
-        self.test.server_started.set()  # threading.Event()
-
-        self.test = None
         try:
             self.server.serve_forever()
         finally:
@@ -139,10 +134,9 @@ class MockServerThread(threading.Thread):
 
 
 def setup_mock_web_api_server(test: TestCase):
-    test.server_started = threading.Event()
-    test.thread = MockServerThread(test)
+    test.thread = MockServerThread()
+    test.mock_api_server_base_url = test.thread.mock_api_server_base_url
     test.thread.start()
-    test.server_started.wait()
 
 
 def cleanup_mock_web_api_server(test: TestCase):

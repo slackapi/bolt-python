@@ -2,7 +2,7 @@ import asyncio
 import time
 from asyncio import Future
 from logging import Logger
-from typing import Optional, Callable, Awaitable
+from typing import Optional, Callable, Awaitable, Set
 
 from slack_bolt.context.ack.async_ack import AsyncAck
 from slack_bolt.lazy_listener.async_runner import AsyncLazyListenerRunner
@@ -22,6 +22,8 @@ from slack_bolt.logger.messages import (
 from slack_bolt.request.async_request import AsyncBoltRequest
 from slack_bolt.response import BoltResponse
 from slack_bolt.util.utils import create_copy, get_name_for_callable
+
+_running_listener_tasks: Set[Future] = set()
 
 
 class AsyncioListenerRunner:
@@ -134,7 +136,9 @@ class AsyncioListenerRunner:
                     finally:
                         await self.listener_completion_handler.handle(request=request, response=response)
 
-                _f: Future = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+                task = asyncio.ensure_future(run_ack_function_asynchronously(ack, request, response))
+                _running_listener_tasks.add(task)
+                task.add_done_callback(_running_listener_tasks.discard)
 
             for lazy_func in listener.lazy_functions:
                 if request.lazy_function_name:

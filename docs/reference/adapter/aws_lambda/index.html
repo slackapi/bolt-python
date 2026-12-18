@@ -132,6 +132,8 @@ el.replaceWith(d);
             aws_lambda_function_name = context.function_name
             bolt_req.context[&#34;aws_lambda_function_name&#34;] = aws_lambda_function_name
             bolt_req.context[&#34;aws_lambda_invoked_function_arn&#34;] = context.invoked_function_arn
+            bolt_req.context[&#34;aws_lambda_request_id&#34;] = context.aws_request_id
+            bolt_req.context[&#34;aws_lambda_log_stream_name&#34;] = context.log_stream_name
             bolt_req.context[&#34;lambda_request&#34;] = event
             bolt_resp = self.app.dispatch(bolt_req)
             aws_response = to_aws_response(bolt_resp)
@@ -194,6 +196,8 @@ el.replaceWith(d);
         aws_lambda_function_name = context.function_name
         bolt_req.context[&#34;aws_lambda_function_name&#34;] = aws_lambda_function_name
         bolt_req.context[&#34;aws_lambda_invoked_function_arn&#34;] = context.invoked_function_arn
+        bolt_req.context[&#34;aws_lambda_request_id&#34;] = context.aws_request_id
+        bolt_req.context[&#34;aws_lambda_log_stream_name&#34;] = context.log_stream_name
         bolt_req.context[&#34;lambda_request&#34;] = event
         bolt_resp = self.app.dispatch(bolt_req)
         aws_response = to_aws_response(bolt_resp)

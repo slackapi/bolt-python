@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="generator" content="pdoc3 0.11.6">
 <title>slack_bolt.middleware API documentation</title>
-<meta name="description" content="A middleware processes request data and calls `next()` method
-if the execution chain should continue running the following middleware …">
+<meta name="description" content="A middleware processes request data and controls the execution chain …">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
@@ -37,8 +36,8 @@ el.replaceWith(d);
 <h1 class="title">Module <code>slack_bolt.middleware</code></h1>
 </header>
 <section id="section-intro">
-<p>A middleware processes request data and calls <code>next()</code> method
-if the execution chain should continue running the following middleware.</p>
+<p>A middleware processes request data and controls the execution chain.</p>
+<p>Call the <code>next()</code> method if the execution chain should continue running the following middleware.</p>
 <p>Middleware can be used globally before all listener executions.
 It's also possible to run a middleware only for a particular listener.</p>
 </section>
@@ -128,7 +127,6 @@ It's also possible to run a middleware only for a particular listener.</p>
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class AttachingConversationKwargs(Middleware):
-
     thread_context_store: Optional[AssistantThreadContextStore]
 
     def __init__(self, thread_context_store: Optional[AssistantThreadContextStore] = None):
@@ -441,6 +439,7 @@ It's also possible to run a middleware only for a particular listener.</p>
         next: Callable[[], BoltResponse],
     ) -&gt; Optional[BoltResponse]:
         &#34;&#34;&#34;Processes a request data before other middleware and listeners.
+
         A middleware calls `next()` function if the chain should continue.
 
             @app.middleware
@@ -468,7 +467,7 @@ It's also possible to run a middleware only for a particular listener.</p>
 
     @property
     def name(self) -&gt; str:
-        &#34;&#34;&#34;The name of this middleware&#34;&#34;&#34;
+        &#34;&#34;&#34;The name of this middleware.&#34;&#34;&#34;
         return f&#34;{self.__module__}.{self.__class__.__name__}&#34;</code></pre>
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p></div>
@@ -496,10 +495,10 @@ It's also possible to run a middleware only for a particular listener.</p>
 </summary>
 <pre><code class="python">@property
 def name(self) -&gt; str:
-    &#34;&#34;&#34;The name of this middleware&#34;&#34;&#34;
+    &#34;&#34;&#34;The name of this middleware.&#34;&#34;&#34;
     return f&#34;{self.__module__}.{self.__class__.__name__}&#34;</code></pre>
 </details>
-<div class="desc"><p>The name of this middleware</p></div>
+<div class="desc"><p>The name of this middleware.</p></div>
 </dd>
 </dl>
 <h3>Methods</h3>
@@ -524,6 +523,7 @@ def process(
     next: Callable[[], BoltResponse],
 ) -&gt; Optional[BoltResponse]:
     &#34;&#34;&#34;Processes a request data before other middleware and listeners.
+
     A middleware calls `next()` function if the chain should continue.
 
         @app.middleware
@@ -549,8 +549,8 @@ def process(
     &#34;&#34;&#34;
     raise NotImplementedError()</code></pre>
 </details>
-<div class="desc"><p>Processes a request data before other middleware and listeners.
-A middleware calls <code>next()</code> function if the chain should continue.</p>
+<div class="desc"><p>Processes a request data before other middleware and listeners.</p>
+<p>A middleware calls <code>next()</code> function if the chain should continue.</p>
 <pre><code>@app.middleware
 def simple_middleware(req, resp, next):
     # do something here
@@ -563,8 +563,9 @@ def simple_middleware(req, resp, next_):
     # do something here
     next_()
 </code></pre>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>req</code></strong></dt>
 <dd>The incoming request</dd>
 <dt><strong><code>resp</code></strong></dt>
@@ -572,8 +573,9 @@ def simple_middleware(req, resp, next_):
 <dt><strong><code>next</code></strong></dt>
 <dd>The function to tell the chain that it can continue</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>Processed response (optional)</p></div>
+<p>Returns
+-----=
+Processed response (optional)</p></div>
 </dd>
 </dl>
 </dd>
@@ -679,8 +681,9 @@ def simple_middleware(req, resp, next_):
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
 <p>Multi-workspace authorization.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>authorize</code></strong></dt>
 <dd>The function to authorize incoming requests from Slack.</dd>
 <dt><strong><code>base_logger</code></strong></dt>
@@ -727,8 +730,9 @@ def simple_middleware(req, resp, next_):
 </summary>
 <pre><code class="python">class RequestVerification(Middleware):
     def __init__(self, signing_secret: str, base_logger: Optional[Logger] = None):
-        &#34;&#34;&#34;Verifies an incoming request by checking the validity of
-        `x-slack-signature`, `x-slack-request-timestamp`, and its body data.
+        &#34;&#34;&#34;Verifies an incoming request from Slack.
+
+        Checks the validity of `x-slack-signature`, `x-slack-request-timestamp`, and the request body data.
 
         Refer to https://docs.slack.dev/authentication/verifying-requests-from-slack/ for details.
 
@@ -781,15 +785,16 @@ def simple_middleware(req, resp, next_):
 
     def _debug_log_error(self, signature, timestamp, body) -&gt; None:
         self.logger.info(
-            &#34;Invalid request signature detected &#34; f&#34;(signature: {signature}, timestamp: {timestamp}, body: {body})&#34;
+            f&#34;Invalid request signature detected (signature: {signature}, timestamp: {timestamp}, body: {body})&#34;
         )</code></pre>
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
-<p>Verifies an incoming request by checking the validity of
-<code>x-slack-signature</code>, <code>x-slack-request-timestamp</code>, and its body data.</p>
+<p>Verifies an incoming request from Slack.</p>
+<p>Checks the validity of <code>x-slack-signature</code>, <code>x-slack-request-timestamp</code>, and the request body data.</p>
 <p>Refer to <a href="https://docs.slack.dev/authentication/verifying-requests-from-slack/">https://docs.slack.dev/authentication/verifying-requests-from-slack/</a> for details.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>signing_secret</code></strong></dt>
 <dd>The signing secret</dd>
 <dt><strong><code>base_logger</code></strong></dt>
@@ -853,6 +858,7 @@ def verifier(self) -&gt; SignatureVerifier:
         Args:
             auth_test_result: The initial `auth.test` API call result.
             base_logger: The base logger
+            user_facing_authorize_error_message: The message shown to the end-user when authorization fails
         &#34;&#34;&#34;
         self.auth_test_result = auth_test_result
         self.logger = get_bolt_logger(SingleTeamAuthorization, base_logger=base_logger)
@@ -910,12 +916,15 @@ def verifier(self) -&gt; SignatureVerifier:
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
 <p>Single-workspace authorization.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>auth_test_result</code></strong></dt>
 <dd>The initial <code>auth.test</code> API call result.</dd>
 <dt><strong><code>base_logger</code></strong></dt>
 <dd>The base logger</dd>
+<dt><strong><code>user_facing_authorize_error_message</code></strong></dt>
+<dd>The message shown to the end-user when authorization fails</dd>
 </dl></div>
 <h3>Ancestors</h3>
 <ul class="hlist">
@@ -951,6 +960,7 @@ def verifier(self) -&gt; SignatureVerifier:
         base_logger: Optional[Logger] = None,
     ):
         &#34;&#34;&#34;Handles `ssl_check` requests.
+
         Refer to https://docs.slack.dev/interactivity/implementing-slash-commands/ for details.
 
         Args:
@@ -996,10 +1006,11 @@ def verifier(self) -&gt; SignatureVerifier:
         return BoltResponse(status=401, body={&#34;error&#34;: &#34;invalid verification token&#34;})</code></pre>
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
-<p>Handles <code><a title="slack_bolt.middleware.ssl_check" href="ssl_check/index.html">slack_bolt.middleware.ssl_check</a></code> requests.
-Refer to <a href="https://docs.slack.dev/interactivity/implementing-slash-commands/">https://docs.slack.dev/interactivity/implementing-slash-commands/</a> for details.</p>
-<h2 id="args">Args</h2>
+<p>Handles <code><a title="slack_bolt.middleware.ssl_check" href="ssl_check/index.html">slack_bolt.middleware.ssl_check</a></code> requests.</p>
+<p>Refer to <a href="https://docs.slack.dev/interactivity/implementing-slash-commands/">https://docs.slack.dev/interactivity/implementing-slash-commands/</a> for details.</p>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>verification_token</code></strong></dt>
 <dd>The verification token to check
 (optional as it's already deprecated - <a href="https://docs.slack.dev/authentication/verifying-requests-from-slack/#deprecation">https://docs.slack.dev/authentication/verifying-requests-from-slack/#deprecation</a>)</dd>
@@ -1083,8 +1094,9 @@ Refer to <a href="https://docs.slack.dev/interactivity/implementing-slash-comman
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p>
 <p>Handles url_verification requests.</p>
 <p>Refer to <a href="https://docs.slack.dev/reference/events/url_verification/">https://docs.slack.dev/reference/events/url_verification/</a> for details.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>base_logger</code></strong></dt>
 <dd>The base logger</dd>
 </dl></div>

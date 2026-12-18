@@ -59,15 +59,15 @@ el.replaceWith(d);
     path: str
 
     async def dispatch(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-        &#34;&#34;&#34;Dispatches a request to the Bolt App&#34;&#34;&#34;
+        &#34;&#34;&#34;Dispatches a request to the Bolt App.&#34;&#34;&#34;
         raise NotImplementedError
 
     async def handle_installation(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-        &#34;&#34;&#34;Handles installation of the OAuthFlow&#34;&#34;&#34;
+        &#34;&#34;&#34;Handles installation of the OAuthFlow.&#34;&#34;&#34;
         raise NotImplementedError
 
     async def handle_callback(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-        &#34;&#34;&#34;Handles the callback of the OAuthFlow&#34;&#34;&#34;
+        &#34;&#34;&#34;Handles the callback of the OAuthFlow.&#34;&#34;&#34;
         raise NotImplementedError
 
     async def _get_http_response(self, method: str, path: str, request: AsgiHttpRequest) -&gt; AsgiHttpResponse:
@@ -100,7 +100,7 @@ el.replaceWith(d);
         if scope[&#34;type&#34;] == &#34;http&#34;:
             response: AsgiHttpResponse = await self._get_http_response(
                 method=scope[&#34;method&#34;], path=scope[&#34;path&#34;], request=AsgiHttpRequest(scope, receive)  # type: ignore[arg-type]
-            )
+            )  # fmt: skip
             await send(response.get_response_start())
             await send(response.get_response_body())
             return
@@ -136,10 +136,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def dispatch(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-    &#34;&#34;&#34;Dispatches a request to the Bolt App&#34;&#34;&#34;
+    &#34;&#34;&#34;Dispatches a request to the Bolt App.&#34;&#34;&#34;
     raise NotImplementedError</code></pre>
 </details>
-<div class="desc"><p>Dispatches a request to the Bolt App</p></div>
+<div class="desc"><p>Dispatches a request to the Bolt App.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.asgi.base_handler.BaseSlackRequestHandler.handle_callback"><code class="name flex">
 <span>async def <span class="ident">handle_callback</span></span>(<span>self,<br>request: <a title="slack_bolt.adapter.asgi.http_request.AsgiHttpRequest" href="http_request.html#slack_bolt.adapter.asgi.http_request.AsgiHttpRequest">AsgiHttpRequest</a>) ‑> <a title="slack_bolt.response.response.BoltResponse" href="../../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a></span>
@@ -150,10 +150,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def handle_callback(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-    &#34;&#34;&#34;Handles the callback of the OAuthFlow&#34;&#34;&#34;
+    &#34;&#34;&#34;Handles the callback of the OAuthFlow.&#34;&#34;&#34;
     raise NotImplementedError</code></pre>
 </details>
-<div class="desc"><p>Handles the callback of the OAuthFlow</p></div>
+<div class="desc"><p>Handles the callback of the OAuthFlow.</p></div>
 </dd>
 <dt id="slack_bolt.adapter.asgi.base_handler.BaseSlackRequestHandler.handle_installation"><code class="name flex">
 <span>async def <span class="ident">handle_installation</span></span>(<span>self,<br>request: <a title="slack_bolt.adapter.asgi.http_request.AsgiHttpRequest" href="http_request.html#slack_bolt.adapter.asgi.http_request.AsgiHttpRequest">AsgiHttpRequest</a>) ‑> <a title="slack_bolt.response.response.BoltResponse" href="../../response/response.html#slack_bolt.response.response.BoltResponse">BoltResponse</a></span>
@@ -164,10 +164,10 @@ el.replaceWith(d);
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">async def handle_installation(self, request: AsgiHttpRequest) -&gt; BoltResponse:
-    &#34;&#34;&#34;Handles installation of the OAuthFlow&#34;&#34;&#34;
+    &#34;&#34;&#34;Handles installation of the OAuthFlow.&#34;&#34;&#34;
     raise NotImplementedError</code></pre>
 </details>
-<div class="desc"><p>Handles installation of the OAuthFlow</p></div>
+<div class="desc"><p>Handles installation of the OAuthFlow.</p></div>
 </dd>
 </dl>
 </dd>

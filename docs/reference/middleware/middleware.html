@@ -69,6 +69,7 @@ el.replaceWith(d);
         next: Callable[[], BoltResponse],
     ) -&gt; Optional[BoltResponse]:
         &#34;&#34;&#34;Processes a request data before other middleware and listeners.
+
         A middleware calls `next()` function if the chain should continue.
 
             @app.middleware
@@ -96,7 +97,7 @@ el.replaceWith(d);
 
     @property
     def name(self) -&gt; str:
-        &#34;&#34;&#34;The name of this middleware&#34;&#34;&#34;
+        &#34;&#34;&#34;The name of this middleware.&#34;&#34;&#34;
         return f&#34;{self.__module__}.{self.__class__.__name__}&#34;</code></pre>
 </details>
 <div class="desc"><p>A middleware can process request data before other middleware and listener functions.</p></div>
@@ -124,10 +125,10 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">@property
 def name(self) -&gt; str:
-    &#34;&#34;&#34;The name of this middleware&#34;&#34;&#34;
+    &#34;&#34;&#34;The name of this middleware.&#34;&#34;&#34;
     return f&#34;{self.__module__}.{self.__class__.__name__}&#34;</code></pre>
 </details>
-<div class="desc"><p>The name of this middleware</p></div>
+<div class="desc"><p>The name of this middleware.</p></div>
 </dd>
 </dl>
 <h3>Methods</h3>
@@ -152,6 +153,7 @@ def process(
     next: Callable[[], BoltResponse],
 ) -&gt; Optional[BoltResponse]:
     &#34;&#34;&#34;Processes a request data before other middleware and listeners.
+
     A middleware calls `next()` function if the chain should continue.
 
         @app.middleware
@@ -177,8 +179,8 @@ def process(
     &#34;&#34;&#34;
     raise NotImplementedError()</code></pre>
 </details>
-<div class="desc"><p>Processes a request data before other middleware and listeners.
-A middleware calls <code>next()</code> function if the chain should continue.</p>
+<div class="desc"><p>Processes a request data before other middleware and listeners.</p>
+<p>A middleware calls <code>next()</code> function if the chain should continue.</p>
 <pre><code>@app.middleware
 def simple_middleware(req, resp, next):
     # do something here
@@ -191,8 +193,9 @@ def simple_middleware(req, resp, next_):
     # do something here
     next_()
 </code></pre>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>req</code></strong></dt>
 <dd>The incoming request</dd>
 <dt><strong><code>resp</code></strong></dt>
@@ -200,8 +203,9 @@ def simple_middleware(req, resp, next_):
 <dt><strong><code>next</code></strong></dt>
 <dd>The function to tell the chain that it can continue</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>Processed response (optional)</p></div>
+<p>Returns
+-----=
+Processed response (optional)</p></div>
 </dd>
 </dl>
 </dd>

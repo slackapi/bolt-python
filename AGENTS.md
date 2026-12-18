@@ -12,7 +12,7 @@ Slack Bolt for Python -- a framework for building Slack apps in Python.
 - **Repository**: <https://github.com/slackapi/bolt-python>
 - **Documentation**: <https://docs.slack.dev/tools/bolt-python/>
 - **PyPI**: <https://pypi.org/project/slack-bolt/>
-- **Current version**: defined in `slack_bolt/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`)
+- **Current version**: defined in `slack_bolt/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`); the private `package.json` holds the same version for Changesets
 
 ## Environment Setup
 
@@ -30,6 +30,8 @@ source .venv/bin/activate
 # Install all dependencies
 ./scripts/install.sh
 ```
+
+`./scripts/install.sh` pip-installs uv, pinned in `requirements/uv.txt`, into the active environment, then installs the project and the rest with `python -m uv pip install`; Python 3.7, which uv can't be installed on, uses pip. Pass requirements files to install only those (`./scripts/install.sh requirements/test.txt`), as CI does.
 
 ## Common Commands
 
@@ -129,6 +131,12 @@ Middleware is the project's preferred approach for cross-cutting concerns. Befor
 
 The core package depends ONLY on `slack_sdk` (defined in `pyproject.toml`). Never add runtime dependencies to `pyproject.toml`. Additional dependencies go in the appropriate `requirements/*.txt` file.
 
+### Generated Reference Docs
+
+Never edit `docs/reference/` by hand. pdoc generates it from the docstrings in `slack_bolt/` with `./scripts/generate_api_docs.sh` during a release. Change the docstrings and leave the regeneration to the release commit.
+
+Docstrings are for the public interface only: what developers call, import, or implement (like `App` and `BoltContext` methods, or `Middleware`). Leave internal logic without one: pdoc publishes every name without a leading `_`, and internal helpers (often in `internals.py`) predate the `_` prefix convention, so a docstring makes them read as public API. Don't remove existing docstrings in passing.
+
 ## Architecture
 
 ### Request Processing Pipeline
@@ -211,6 +219,7 @@ The core package has a **single required runtime dependency**: `slack_sdk` (defi
 - `test.txt` -- test deps without async (`pytest`, `pytest-cov`)
 - `test_adapter.txt` -- adapter-specific test deps (`moto`, `boddle`, `sanic-testing`)
 - `dev_tools.txt` -- dev tools (`mypy`, `ruff`)
+- `uv.txt` -- pins `uv`, which `./scripts/install.sh` uses on Python 3.8+
 
 When adding a new dependency: add it to the appropriate `requirements/*.txt` file with version constraints, never to `pyproject.toml` `dependencies` (unless it's a core runtime dep, which is very rare).
 
@@ -238,6 +247,11 @@ GitHub Actions (`.github/workflows/ci-build.yml`) runs on every push to `main` a
 - **Typecheck** -- `./scripts/run_mypy.sh` on latest Python
 - **Unit tests** -- full test suite across Python 3.7--3.15 matrix
 - **Code coverage** -- uploaded to Codecov
+
+## Versioning & Releases
+
+- **Changesets**: A pull request with a change that affects developers adds a `.changeset/<name>.md` file with `"bolt-python": patch|minor|major` frontmatter and one release-notes sentence that links each Web API method to its docs.slack.dev reference page. Docs, tests and CI changes usually don't need one. See `.github/maintainers_guide.md` "Updating changesets".
+- Each push to `main` with changesets opens or updates a draft release pull request, `chore: release bolt-python vX.Y.Z`, whose commit comes from `scripts/changeset_version.sh` (`changeset version`, the lockfile sync, `slack_bolt/version.py` and the API reference). Merging it runs the [release workflow](.github/workflows/pypi-release.yml), which publishes to PyPI once the `pypi` deployment is approved, then tags `vX.Y.Z`, creates the GitHub Release and posts the release announcement; the maintainer will take care of this. Running that workflow by hand on a branch publishes to TestPyPI, or to PyPI for a development release
 
 ## PR and Commit Guidelines
 

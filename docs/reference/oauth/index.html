@@ -196,7 +196,7 @@ el.replaceWith(d);
             else SQLite3OAuthStateStore(database=database, expiration_seconds=state_expiration_seconds, logger=logger)
         )
         return OAuthFlow(
-            client=client or WebClient(),
+            client=client,
             logger=logger,
             settings=OAuthSettings(
                 # OAuth flow parameters/credentials
@@ -398,6 +398,10 @@ el.replaceWith(d);
                 bot_id = auth_test[&#34;bot_id&#34;]
                 if is_enterprise_install is True:
                     enterprise_url = auth_test.get(&#34;url&#34;)
+            user_token: Optional[str] = installer.get(&#34;access_token&#34;)
+            if is_enterprise_install is True and enterprise_url is None and user_token is not None:
+                user_auth_test = self.client.auth_test(token=user_token)
+                enterprise_url = user_auth_test.get(&#34;url&#34;)
 
             return Installation(
                 app_id=oauth_response.get(&#34;app_id&#34;),
@@ -413,7 +417,7 @@ el.replaceWith(d);
                 bot_refresh_token=oauth_response.get(&#34;refresh_token&#34;),  # since v1.7
                 bot_token_expires_in=oauth_response.get(&#34;expires_in&#34;),  # since v1.7
                 user_id=installer.get(&#34;id&#34;),  # type: ignore[arg-type]
-                user_token=installer.get(&#34;access_token&#34;),
+                user_token=user_token,
                 user_scopes=installer.get(&#34;scope&#34;),  # type: ignore[arg-type] # comma-separated string
                 user_refresh_token=installer.get(&#34;refresh_token&#34;),  # since v1.7
                 user_token_expires_in=installer.get(&#34;expires_in&#34;),  # type: ignore[arg-type] # since v1.7
@@ -435,8 +439,9 @@ el.replaceWith(d);
         self.settings.installation_store.save(installation)</code></pre>
 </details>
 <div class="desc"><p>The module to run the Slack app installation flow (OAuth flow).</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>The <code>slack_sdk.web.WebClient</code> instance.</dd>
 <dt><strong><code>logger</code></strong></dt>
@@ -750,6 +755,10 @@ def logger(self) -&gt; Logger:
             bot_id = auth_test[&#34;bot_id&#34;]
             if is_enterprise_install is True:
                 enterprise_url = auth_test.get(&#34;url&#34;)
+        user_token: Optional[str] = installer.get(&#34;access_token&#34;)
+        if is_enterprise_install is True and enterprise_url is None and user_token is not None:
+            user_auth_test = self.client.auth_test(token=user_token)
+            enterprise_url = user_auth_test.get(&#34;url&#34;)
 
         return Installation(
             app_id=oauth_response.get(&#34;app_id&#34;),
@@ -765,7 +774,7 @@ def logger(self) -&gt; Logger:
             bot_refresh_token=oauth_response.get(&#34;refresh_token&#34;),  # since v1.7
             bot_token_expires_in=oauth_response.get(&#34;expires_in&#34;),  # since v1.7
             user_id=installer.get(&#34;id&#34;),  # type: ignore[arg-type]
-            user_token=installer.get(&#34;access_token&#34;),
+            user_token=user_token,
             user_scopes=installer.get(&#34;scope&#34;),  # type: ignore[arg-type] # comma-separated string
             user_refresh_token=installer.get(&#34;refresh_token&#34;),  # since v1.7
             user_token_expires_in=installer.get(&#34;expires_in&#34;),  # type: ignore[arg-type] # since v1.7

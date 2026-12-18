@@ -100,6 +100,7 @@ el.replaceWith(d);
             installation_store=settings.installation_store,
             bot_only=settings.installation_store_bot_only,
             user_token_resolution=(settings.user_token_resolution if settings is not None else &#34;authed_user&#34;),
+            token_rotation_expiration_minutes=settings.token_rotation_expiration_minutes,
         )
 
         OAuthFlow.__init__(self, client=client, logger=logger, settings=settings)
@@ -117,8 +118,9 @@ el.replaceWith(d);
         return self._logger</code></pre>
 </details>
 <div class="desc"><p>The module to run the Slack app installation flow (OAuth flow).</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>client</code></strong></dt>
 <dd>The <code>slack_sdk.web.WebClient</code> instance.</dd>
 <dt><strong><code>logger</code></strong></dt>

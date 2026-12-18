@@ -172,7 +172,8 @@ class App:
             signing_secret: The Signing Secret value used for verifying requests from Slack.
             token: The bot/user access token required only for single-workspace app.
             token_verification_enabled: Verifies the validity of the given token if True.
-            client: The singleton `slack_sdk.WebClient` instance for this app.
+            client: The singleton `slack_sdk.WebClient` instance for this app. When absent, the created client's
+                `base_url` defaults to the `SLACK_API_URL` environment variable if set.
             before_authorize: A global middleware that can be executed right before authorize function
             authorize: The function to authorize an incoming request from Slack
                 by checking if there is a team/user in the installation data.
@@ -284,6 +285,9 @@ class App:
                 bot_only=installation_store_bot_only or False,
                 client=self._client,  # for proxy use cases etc.
                 user_token_resolution=(settings.user_token_resolution if settings is not None else "authed_user"),
+                token_rotation_expiration_minutes=(
+                    settings.token_rotation_expiration_minutes if settings is not None else None
+                ),
             )
 
         self._oauth_flow: Optional[OAuthFlow] = None
@@ -316,6 +320,9 @@ class App:
                 self._oauth_flow._client = self._client
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
         elif oauth_settings is not None:
             installation_store = select_consistent_installation_store(
                 client_id=oauth_settings.client_id,
@@ -329,6 +336,9 @@ class App:
             self._oauth_flow = OAuthFlow(client=self.client, logger=self.logger, settings=oauth_settings)
             if self._authorize is None:
                 self._authorize = self._oauth_flow.settings.authorize
+                if isinstance(self._authorize, InstallationStoreAuthorize) and self._authorize.token_rotator is not None:
+                    # OAuthSettings builds its authorize without a client; share the app's one for proxy use cases etc.
+                    self._authorize.token_rotator.client = self._client
             self._authorize.token_rotation_expiration_minutes = oauth_settings.token_rotation_expiration_minutes  # type: ignore[attr-defined] # noqa: E501
 
         if (self._installation_store is not None or self._authorize is not None) and self._token is not None:

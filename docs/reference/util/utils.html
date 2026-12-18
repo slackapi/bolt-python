@@ -97,6 +97,7 @@ el.replaceWith(d);
 </summary>
 <pre><code class="python">def create_web_client(token: Optional[str] = None, logger: Optional[Logger] = None) -&gt; WebClient:
     return WebClient(
+        base_url=os.environ.get(&#34;SLACK_API_URL&#34;) or WebClient.BASE_URL,
         token=token,
         logger=logger,
         user_agent_prefix=f&#34;Bolt/{bolt_version}&#34;,
@@ -173,13 +174,15 @@ el.replaceWith(d);
         return f&#34;{func.__class__.__module__}.{func.__class__.__name__}&#34;</code></pre>
 </details>
 <div class="desc"><p>Returns the name for the given Callable function object.</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>func</code></strong></dt>
 <dd>Either a <code>Callable</code> instance or a function, which as <code>__name__</code></dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>The name of the given Callable object</p></div>
+<p>Returns
+-----=
+The name of the given Callable object</p></div>
 </dd>
 <dt id="slack_bolt.util.utils.is_callable_coroutine"><code class="name flex">
 <span>def <span class="ident">is_callable_coroutine</span></span>(<span>func: Any | None) ‑> bool</span>
@@ -216,13 +219,15 @@ el.replaceWith(d);
     return len(args) == 1</code></pre>
 </details>
 <div class="desc"><p>Tests if a decorator invocation is without () or (args).</p>
-<h2 id="args">Args</h2>
 <dl>
+<dt>Args</dt>
+<dt>-----=</dt>
 <dt><strong><code>args</code></strong></dt>
 <dd>arguments</dd>
 </dl>
-<h2 id="returns">Returns</h2>
-<p>True if it's an invocation without args</p></div>
+<p>Returns
+-----=
+True if it's an invocation without args</p></div>
 </dd>
 </dl>
 </section>

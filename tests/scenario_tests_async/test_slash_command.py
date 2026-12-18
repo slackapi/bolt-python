@@ -18,17 +18,16 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestAsyncSlashCommand:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = AsyncWebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     @pytest.fixture(scope="function", autouse=True)
     def setup_teardown(self):
         old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server_async(self)
+        self.web_client = AsyncWebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
         try:
             yield  # run the test here
         finally:
@@ -128,6 +127,27 @@ class TestAsyncSlashCommand:
         assert response.status == 401
         assert response.body == """{"error": "invalid request"}"""
         assert command_called is False
+
+    @pytest.mark.asyncio
+    async def test_text_containing_payload(self):
+        app = AsyncApp(
+            client=self.web_client,
+            signing_secret=self.signing_secret,
+        )
+        received_text = None
+
+        async def command_handler(ack, command):
+            nonlocal received_text
+            received_text = command["text"]
+            await ack()
+
+        app.command("/hello-world")(command_handler)
+
+        timestamp, body = str(int(time())), slash_command_body.replace("&text=Hi", "&text=show+payload+size")
+        request = AsyncBoltRequest(body=body, headers=self.build_headers(timestamp, body))
+        response = await app.async_dispatch(request)
+        assert response.status == 200
+        assert received_text == "show payload size"
 
 
 slash_command_body = (

@@ -1,4 +1,5 @@
 from concurrent.futures import Executor
+from contextvars import copy_context
 from logging import Logger
 from typing import Callable
 
@@ -19,10 +20,9 @@ class ThreadLazyListenerRunner(LazyListenerRunner):
         self.executor = executor
 
     def start(self, function: Callable[..., None], request: BoltRequest) -> None:
-        self.executor.submit(
-            build_runnable_function(
-                func=function,
-                logger=self.logger,
-                request=request,
-            )
+        runnable = build_runnable_function(
+            func=function,
+            logger=self.logger,
+            request=request,
         )
+        self.executor.submit(copy_context().run, runnable)

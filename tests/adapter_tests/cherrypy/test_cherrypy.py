@@ -3,6 +3,7 @@ from time import time
 from urllib.parse import quote
 
 import cherrypy
+import pytest
 from cherrypy.test import helper
 from slack_sdk.signature import SignatureVerifier
 from slack_sdk.web import WebClient
@@ -14,6 +15,8 @@ from tests.mock_web_api_server import (
     cleanup_mock_web_api_server,
 )
 from tests.utils import remove_os_env_temporarily, restore_os_env
+
+pytestmark = pytest.mark.xdist_group("cherrypy")
 
 
 class TestCherryPy(helper.CPWebCase):
@@ -28,10 +31,9 @@ class TestCherryPy(helper.CPWebCase):
 
         signing_secret = "secret"
         valid_token = "xoxb-valid"
-        mock_api_server_base_url = "http://localhost:8888"
         web_client = WebClient(
             token=valid_token,
-            base_url=mock_api_server_base_url,
+            base_url=cls.mock_api_server_base_url,
         )
         app = App(
             client=web_client,

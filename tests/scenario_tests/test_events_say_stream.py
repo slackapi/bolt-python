@@ -16,15 +16,14 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 
 class TestEventsSayStream:
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -48,7 +47,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=app_mention_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_with_org_level_install(self):
         app = App(client=self.web_client)
@@ -66,7 +65,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=org_app_mention_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_injected_for_threaded_message(self):
         app = App(client=self.web_client)
@@ -86,7 +85,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=threaded_user_message_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_in_user_message(self):
         app = App(client=self.web_client)
@@ -106,7 +105,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=user_message_event_payload, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_in_bot_message(self):
         app = App(client=self.web_client)
@@ -126,7 +125,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=bot_message_event_payload, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_in_assistant_thread_started(self):
         app = App(client=self.web_client)
@@ -149,7 +148,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=thread_started_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_in_assistant_user_message(self):
         app = App(client=self.web_client)
@@ -172,7 +171,7 @@ class TestEventsSayStream:
         request = BoltRequest(body=threaded_user_message_event_body, mode="socket_mode")
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
     def test_say_stream_is_none_for_view_submission(self):
         app = App(client=self.web_client, request_verification_enabled=False)
@@ -190,7 +189,7 @@ class TestEventsSayStream:
         )
         response = app.dispatch(request)
         assert response.status == 200
-        assert listener_called.wait(timeout=0.1) is True
+        assert listener_called.wait(timeout=1) is True
 
 
 org_app_mention_event_body = {

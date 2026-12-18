@@ -20,17 +20,16 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestWebClientCustomization:
     valid_token = "xoxb-valid"
     signing_secret = "secret"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
     test_logger = logging.getLogger("test.logger")
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)

@@ -17,16 +17,15 @@ from tests.utils import remove_os_env_temporarily, restore_os_env
 class TestSlashCommand:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = WebClient(
-        token=valid_token,
-        base_url=mock_api_server_base_url,
-    )
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(
+            token=self.valid_token,
+            base_url=self.mock_api_server_base_url,
+        )
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
@@ -120,6 +119,26 @@ class TestSlashCommand:
         assert response.status == 401
         assert response.body == """{"error": "invalid request"}"""
         assert command_called is False
+
+    def test_text_containing_payload(self):
+        app = App(
+            client=self.web_client,
+            signing_secret=self.signing_secret,
+        )
+        received_text = None
+
+        def command_handler(ack, command):
+            nonlocal received_text
+            received_text = command["text"]
+            ack()
+
+        app.command("/hello-world")(command_handler)
+
+        timestamp, body = str(int(time())), slash_command_body.replace("&text=Hi", "&text=show+payload+size")
+        request = BoltRequest(body=body, headers=self.build_headers(timestamp, body))
+        response = app.dispatch(request)
+        assert response.status == 200
+        assert received_text == "show payload size"
 
 
 slash_command_body = (
