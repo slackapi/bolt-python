@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 from time import time
 from typing import Dict, Any
 from urllib.parse import quote
@@ -316,6 +317,68 @@ class TestAwsChalice:
 
             assert response.status_code == 200, f"Failed request: {response.body}"
             assert_auth_test_count(self, 1)
+            assert_received_request_count(self, "/chat.postMessage", 1)
+
+    def test_lazy_listeners_cli_does_not_block_ack(self):
+        # Regression test for #490: with the Chalice local server, a lazy
+        # listener must not block the ack response.
+        with mock.patch.dict(os.environ, {"AWS_CHALICE_CLI_MODE": "true"}):
+            app = App(
+                client=self.web_client,
+                signing_secret=self.signing_secret,
+                process_before_response=True,
+            )
+            lazy_started = threading.Event()
+            release_lazy = threading.Event()
+
+            def command_handler(ack):
+                ack()
+
+            def say_it(say):
+                lazy_started.set()
+                release_lazy.wait(timeout=5)
+                say("Done!")
+
+            app.command("/hello-world")(ack=command_handler, lazy=[say_it])
+
+            input = (
+                "token=verification_token"
+                "&team_id=T111"
+                "&team_domain=test-domain"
+                "&channel_id=C111"
+                "&channel_name=random"
+                "&user_id=W111"
+                "&user_name=primary-owner"
+                "&command=%2Fhello-world"
+                "&text=Hi"
+                "&enterprise_id=E111"
+                "&enterprise_name=Org+Name"
+                "&response_url=https%3A%2F%2Fhooks.slack.com%2Fcommands%2FT111%2F111%2Fxxxxx"
+                "&trigger_id=111.111.xxx"
+            )
+            timestamp, body = str(int(time())), input
+
+            chalice_app = Chalice(app_name="bolt-python-chalice")
+            slack_handler = ChaliceSlackRequestHandler(app=app, chalice=chalice_app)
+
+            @chalice_app.route(
+                "/slack/events",
+                methods=["POST"],
+                content_types=["application/x-www-form-urlencoded", "application/json"],
+            )
+            def events() -> Response:
+                return slack_handler.handle(chalice_app.current_request)
+
+            headers = self.build_headers(timestamp, body)
+            client = Client(chalice_app)
+            try:
+                response = client.http.post("/slack/events", headers=headers, body=body)
+                # The ack returned even though the lazy listener is still blocked.
+                assert response.status_code == 200, f"Failed request: {response.body}"
+                assert lazy_started.wait(timeout=5)
+                assert self.received_requests.get("/chat.postMessage", 0) == 0
+            finally:
+                release_lazy.set()
             assert_received_request_count(self, "/chat.postMessage", 1)
 
     @mock.patch(
