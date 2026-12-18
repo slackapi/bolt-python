@@ -16,7 +16,7 @@ form_bodies = [
     test_shortcut.message_shortcut_raw_body,
     test_slash_command.slash_command_body,
     test_view_submission.raw_body,
-    test_view_submission.raw_response_url_body,
+    test_view_submission.build_response_url_body("https://hooks.slack.com/app/T111/111/xxx"),
     test_view_submission.connect_channel_body,
 ]
 json_bodies = [
@@ -50,13 +50,12 @@ def plain_values(context: dict) -> dict:
 class TestRequestParsing:
     signing_secret = "secret"
     valid_token = "xoxb-valid"
-    mock_api_server_base_url = "http://localhost:8888"
     signature_verifier = SignatureVerifier(signing_secret)
-    web_client = WebClient(token=valid_token, base_url=mock_api_server_base_url)
 
     def setup_method(self):
         self.old_os_env = remove_os_env_temporarily()
         setup_mock_web_api_server(self)
+        self.web_client = WebClient(token=self.valid_token, base_url=self.mock_api_server_base_url)
 
     def teardown_method(self):
         cleanup_mock_web_api_server(self)
