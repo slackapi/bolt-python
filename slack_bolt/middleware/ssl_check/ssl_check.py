@@ -51,7 +51,7 @@ class SslCheck(Middleware):
 
     @staticmethod
     def _parse_form_params(raw_body: str) -> Dict[str, str]:
-        if raw_body.startswith("{"):
+        if raw_body.lstrip().startswith("{"):
             return {}
         return dict(parse_qsl(raw_body, keep_blank_values=True))
 

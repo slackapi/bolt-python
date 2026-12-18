@@ -72,22 +72,23 @@ class TestAsyncSSLCheck:
             handled.append(True)
 
         timestamp = str(int(time()))
-        body = json.dumps(
+        payload = json.dumps(
             {
                 "type": "event_callback",
                 "team_id": "T111",
                 "event": {"type": "link_shared", "links": [{"url": "https://x.io/?a=1&ssl_check=1&b=2"}]},
             }
         )
-        request: AsyncBoltRequest = AsyncBoltRequest(
-            body=body,
-            query={},
-            headers={
-                "content-type": ["application/json"],
-                "x-slack-signature": [self.generate_signature(body, timestamp)],
-                "x-slack-request-timestamp": [timestamp],
-            },
-        )
-        response = await app.async_dispatch(request)
-        assert response.status == 200
-        assert handled == [True]
+        for body in [payload, "\n" + payload]:
+            request: AsyncBoltRequest = AsyncBoltRequest(
+                body=body,
+                query={},
+                headers={
+                    "content-type": ["application/json"],
+                    "x-slack-signature": [self.generate_signature(body, timestamp)],
+                    "x-slack-request-timestamp": [timestamp],
+                },
+            )
+            response = await app.async_dispatch(request)
+            assert response.status == 200
+        assert handled == [True, True]
