@@ -56,6 +56,7 @@ def build_required_kwargs(
         "set_status": request.context.set_status,
         "set_title": request.context.set_title,
         "set_suggested_prompts": request.context.set_suggested_prompts,
+        "get_thread_context": request.context.get_thread_context,
         "save_thread_context": request.context.save_thread_context,
         "say_stream": request.context.say_stream,
         # middleware
