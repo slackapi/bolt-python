@@ -254,15 +254,10 @@ el.replaceWith(d);
         next: Callable[[], Awaitable[BoltResponse]],
     ) -&gt; BoltResponse:
         text = req.body.get(&#34;event&#34;, {}).get(&#34;text&#34;, &#34;&#34;)
-        if text:
-            m: Optional[Union[Sequence]] = re.findall(self.keyword, text)
-            if m is not None and m != []:
-                if type(m[0]) is not tuple:
-                    m = tuple(m)
-                else:
-                    m = m[0]
-                req.context[&#34;matches&#34;] = m  # tuple or list
-                return await next()
+        matches = re.findall(self.keyword, text)
+        if matches:
+            req.context[&#34;matches&#34;] = matches[0] if isinstance(matches[0], tuple) else tuple(matches)
+            return await next()
 
         # As the text doesn&#39;t match, skip running the listener
         return resp</code></pre>
