@@ -105,6 +105,21 @@ class TestMessage:
         assert_auth_test_count(self, 1)
         assert_received_request_count(self, path="/chat.postMessage", min_count=1)
 
+    def test_all_message_matching_accepts_file_without_text(self):
+        app = App(client=self.web_client, signing_secret=self.signing_secret, process_before_response=True)
+        received = []
+
+        @app.message()
+        def handle_file(message):
+            received.append(message["files"][0]["id"])
+
+        event = {**message_body2["event"], "subtype": "file_share", "text": "", "files": [{"id": "F123"}], "upload": True}
+        request = self.build_request_from_body({**message_body2, "event": event})
+        response = app.dispatch(request)
+
+        assert response.status == 200
+        assert received == ["F123"]
+
     def test_string_keyword_capturing(self):
         app = App(
             client=self.web_client,

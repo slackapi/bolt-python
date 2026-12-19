@@ -1,5 +1,5 @@
 import re
-from typing import Callable, Awaitable, Optional, Sequence, Union, Pattern
+from typing import Callable, Awaitable, Union, Pattern
 
 from slack_bolt.request.async_request import AsyncBoltRequest
 from slack_bolt.response import BoltResponse
@@ -22,15 +22,10 @@ class AsyncMessageListenerMatches(AsyncMiddleware):
         next: Callable[[], Awaitable[BoltResponse]],
     ) -> BoltResponse:
         text = req.body.get("event", {}).get("text", "")
-        if text:
-            m: Optional[Union[Sequence]] = re.findall(self.keyword, text)
-            if m is not None and m != []:
-                if type(m[0]) is not tuple:
-                    m = tuple(m)
-                else:
-                    m = m[0]
-                req.context["matches"] = m  # tuple or list
-                return await next()
+        matches = re.findall(self.keyword, text)
+        if matches:
+            req.context["matches"] = matches[0] if isinstance(matches[0], tuple) else tuple(matches)
+            return await next()
 
         # As the text doesn't match, skip running the listener
         return resp
