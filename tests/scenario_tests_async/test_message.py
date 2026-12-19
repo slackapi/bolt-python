@@ -121,7 +121,7 @@ class TestAsyncMessage:
         async def handle_file(message):
             received.append(message["files"][0]["id"])
 
-        event = {**message_body2["event"], "text": "", "files": [{"id": "F123"}]}
+        event = {**message_body2["event"], "subtype": "file_share", "text": "", "files": [{"id": "F123"}], "upload": True}
         request = self.build_request_from_body({**message_body2, "event": event})
         response = await app.async_dispatch(request)
 
