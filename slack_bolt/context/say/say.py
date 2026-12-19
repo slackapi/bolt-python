@@ -85,7 +85,8 @@ class Say:
                 if "thread_ts" not in message:
                     message["thread_ts"] = thread_ts or self.thread_ts
                 if "metadata" not in message:
-                    metadata = self.build_metadata() if self.build_metadata is not None else self.metadata
+                    if metadata is None:
+                        metadata = self.build_metadata() if self.build_metadata is not None else self.metadata
                     message["metadata"] = metadata
                 return self.client.chat_postMessage(**message)  # type: ignore[union-attr]
             else:
