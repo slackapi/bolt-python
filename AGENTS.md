@@ -31,6 +31,8 @@ source .venv/bin/activate
 ./scripts/install.sh
 ```
 
+`./scripts/install.sh` pip-installs uv, pinned in `requirements/uv.txt`, into the active environment, then installs the project and the rest with `python -m uv pip install`; Python 3.7, which uv can't be installed on, uses pip. Pass requirements files to install only those (`./scripts/install.sh requirements/test.txt`), as CI does.
+
 ## Common Commands
 
 ### Pre-submission Checklist
@@ -133,6 +135,8 @@ The core package depends ONLY on `slack_sdk` (defined in `pyproject.toml`). Neve
 
 Never edit `docs/reference/` by hand. pdoc generates it from the docstrings in `slack_bolt/` with `./scripts/generate_api_docs.sh` during a release. Change the docstrings and leave the regeneration to the release commit.
 
+Docstrings are for the public interface only: what developers call, import, or implement (like `App` and `BoltContext` methods, or `Middleware`). Leave internal logic without one: pdoc publishes every name without a leading `_`, and internal helpers (often in `internals.py`) predate the `_` prefix convention, so a docstring makes them read as public API. Don't remove existing docstrings in passing.
+
 ## Architecture
 
 ### Request Processing Pipeline
@@ -215,6 +219,7 @@ The core package has a **single required runtime dependency**: `slack_sdk` (defi
 - `test.txt` -- test deps without async (`pytest`, `pytest-cov`)
 - `test_adapter.txt` -- adapter-specific test deps (`moto`, `boddle`, `sanic-testing`)
 - `dev_tools.txt` -- dev tools (`mypy`, `ruff`)
+- `uv.txt` -- pins `uv`, which `./scripts/install.sh` uses on Python 3.8+
 
 When adding a new dependency: add it to the appropriate `requirements/*.txt` file with version constraints, never to `pyproject.toml` `dependencies` (unless it's a core runtime dep, which is very rare).
 

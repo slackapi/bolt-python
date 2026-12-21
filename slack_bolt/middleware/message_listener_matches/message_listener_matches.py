@@ -1,5 +1,5 @@
 import re
-from typing import Callable, Optional, Pattern, Sequence, Union
+from typing import Callable, Pattern, Union
 
 from slack_bolt.request import BoltRequest
 from slack_bolt.response import BoltResponse
@@ -22,15 +22,10 @@ class MessageListenerMatches(Middleware):
         next: Callable[[], BoltResponse],
     ) -> BoltResponse:
         text = req.body.get("event", {}).get("text", "")
-        if text:
-            m: Optional[Union[Sequence]] = re.findall(self.keyword, text)
-            if m is not None and m != []:
-                if type(m[0]) is not tuple:
-                    m = tuple(m)
-                else:
-                    m = m[0]
-                req.context["matches"] = m  # tuple or list
-                return next()
+        matches = re.findall(self.keyword, text)
+        if matches:
+            req.context["matches"] = matches[0] if isinstance(matches[0], tuple) else tuple(matches)
+            return next()
 
         # As the text doesn't match, skip running the listener
         return resp
