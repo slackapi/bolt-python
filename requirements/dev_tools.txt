@@ -1,7 +1,7 @@
 # pip install -r requirements/dev_tools.txt
 
 # mypy
-mypy==2.4.1; python_version >= "3.10"
+mypy==2.5.0; python_version >= "3.10"
 
 # ruff
 ruff==0.17.7
