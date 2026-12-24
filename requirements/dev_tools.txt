@@ -4,4 +4,4 @@
 mypy==2.5.0; python_version >= "3.10"
 
 # ruff
-ruff==0.17.7
+ruff==0.17.8
