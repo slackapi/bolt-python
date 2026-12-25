@@ -34,9 +34,12 @@ class DefaultAsyncAssistantThreadContextStore(AsyncAssistantThreadContextStore):
 
     async def find(self, *, channel_id: str, thread_ts: str) -> Optional[AssistantThreadContext]:
         parent_message = await self._retrieve_first_bot_reply(channel_id, thread_ts)
-        if parent_message is not None and parent_message.get("metadata"):
-            if bool(parent_message["metadata"]["event_payload"]):
-                return AssistantThreadContext(parent_message["metadata"]["event_payload"])
+        metadata = (parent_message or {}).get("metadata") or {}
+        # The first reply can have other metadata set by the app
+        if metadata.get("event_type") == "assistant_thread_context":
+            thread_context = metadata.get("event_payload") or {}
+            if thread_context.get("channel_id") is not None:
+                return AssistantThreadContext(thread_context)
         return None
 
     async def _retrieve_first_bot_reply(self, channel_id: str, thread_ts: str) -> Optional[dict]:
