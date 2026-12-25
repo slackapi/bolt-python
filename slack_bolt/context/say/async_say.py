@@ -14,14 +14,14 @@ class AsyncSay:
     client: Optional[AsyncWebClient]
     channel: Optional[str]
     thread_ts: Optional[str]
-    build_metadata: Optional[Callable[[], Awaitable[Union[Dict, Metadata]]]]
+    build_metadata: Optional[Callable[[], Awaitable[Optional[Union[Dict, Metadata]]]]]
 
     def __init__(
         self,
         client: Optional[AsyncWebClient],
         channel: Optional[str],
         thread_ts: Optional[str] = None,
-        build_metadata: Optional[Callable[[], Awaitable[Union[Dict, Metadata]]]] = None,
+        build_metadata: Optional[Callable[[], Awaitable[Optional[Union[Dict, Metadata]]]]] = None,
     ):
         self.client = client
         self.channel = channel

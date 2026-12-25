@@ -60,11 +60,14 @@ class AsyncAssistantUtilities:
             build_metadata=self._build_message_metadata,
         )
 
-    async def _build_message_metadata(self) -> dict:
-        return {
-            "event_type": "assistant_thread_context",
-            "event_payload": await self.get_thread_context(),
-        }
+    async def _build_message_metadata(self) -> Optional[dict]:
+        thread_context = await self.get_thread_context()
+        if thread_context is not None:
+            return {
+                "event_type": "assistant_thread_context",
+                "event_payload": thread_context,
+            }
+        return None
 
     @property
     def get_thread_context(self) -> AsyncGetThreadContext:
