@@ -34,11 +34,11 @@ def _set_response(
             body["unfurl_links"] = unfurl_links
         if unfurl_media is not None:
             body["unfurl_media"] = unfurl_media
-        if attachments and len(attachments) > 0:
-            body.update({"text": text, "attachments": convert_to_dict_list(attachments)})
-            self.response = BoltResponse(status=200, body=body)
-        elif blocks and len(blocks) > 0:
-            body.update({"text": text, "blocks": convert_to_dict_list(blocks)})
+        if attachments or blocks:
+            if attachments:
+                body["attachments"] = convert_to_dict_list(attachments)
+            if blocks:
+                body["blocks"] = convert_to_dict_list(blocks)
             self.response = BoltResponse(status=200, body=body)
         elif options is not None:
             body = {"options": convert_to_dict_list(options)}
