@@ -46,7 +46,7 @@ class ChaliceSlackRequestHandler:
         # https://stackoverflow.com/questions/37703609/using-python-logging-with-aws-lambda
         root = logging.getLogger()
         if root.handlers:
-            for handler in root.handlers:
+            for handler in list(root.handlers):
                 root.removeHandler(handler)
 
     def handle(self, request: Request):
