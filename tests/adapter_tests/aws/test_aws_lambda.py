@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 from time import time
 from urllib.parse import quote
 from slack_sdk.signature import SignatureVerifier
@@ -67,6 +68,16 @@ class TestAWSLambda:
             "x-slack-signature": [self.generate_signature(body, timestamp)],
             "x-slack-request-timestamp": [timestamp],
         }
+
+    def test_clear_all_log_handlers_with_multiple_handlers(self):
+        root = logging.getLogger()
+        original_handlers = list(root.handlers)
+        try:
+            root.handlers[:] = [logging.NullHandler() for _ in range(3)]
+            SlackRequestHandler.clear_all_log_handlers()
+            assert root.handlers == []
+        finally:
+            root.handlers[:] = original_handlers
 
     def test_lambda_context_in_bolt_context(self):
         app = App(client=self.web_client, signing_secret=self.signing_secret)
