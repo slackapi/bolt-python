@@ -57,6 +57,33 @@ class TestAsyncSay:
         assert response.status_code == 200
 
     @pytest.mark.asyncio
+    async def test_say_dict_metadata(self, monkeypatch):
+        calls = []
+
+        async def chat_postMessage(**kwargs):
+            calls.append(kwargs)
+
+        monkeypatch.setattr(self.web_client, "chat_postMessage", chat_postMessage)
+        default_metadata = {"event_type": "default", "event_payload": {}}
+        metadata = {"event_type": "explicit", "event_payload": {}}
+        in_dict = {"event_type": "in_dict", "event_payload": {}}
+
+        say = AsyncSay(client=self.web_client, channel="C111")
+        await say({"text": "Hi!"}, metadata=metadata)
+        await say({"text": "Hi!"})
+        await say({"text": "Hi!", "metadata": in_dict}, metadata=metadata)
+        assert [c["metadata"] for c in calls] == [metadata, None, in_dict]
+
+        async def build_metadata():
+            return default_metadata
+
+        calls.clear()
+        say = AsyncSay(client=self.web_client, channel="C111", build_metadata=build_metadata)
+        await say({"text": "Hi!"}, metadata=metadata)
+        await say({"text": "Hi!"})
+        assert [c["metadata"] for c in calls] == [metadata, default_metadata]
+
+    @pytest.mark.asyncio
     async def test_say_invalid(self):
         say = AsyncSay(client=self.web_client, channel="C111")
         with pytest.raises(ValueError):

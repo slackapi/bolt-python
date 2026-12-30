@@ -45,6 +45,25 @@ class TestSay:
         response: SlackResponse = say({"text": "Hi!", "channel": "C111"})
         assert response.status_code == 200
 
+    def test_say_dict_metadata(self, monkeypatch):
+        calls = []
+        monkeypatch.setattr(self.web_client, "chat_postMessage", lambda **kwargs: calls.append(kwargs))
+        default_metadata = {"event_type": "default", "event_payload": {}}
+        metadata = {"event_type": "explicit", "event_payload": {}}
+        in_dict = {"event_type": "in_dict", "event_payload": {}}
+
+        say = Say(client=self.web_client, channel="C111", metadata=default_metadata)
+        say({"text": "Hi!"}, metadata=metadata)
+        say({"text": "Hi!"})
+        say({"text": "Hi!", "metadata": in_dict}, metadata=metadata)
+        assert [c["metadata"] for c in calls] == [metadata, default_metadata, in_dict]
+
+        calls.clear()
+        say = Say(client=self.web_client, channel="C111", build_metadata=lambda: default_metadata)
+        say({"text": "Hi!"}, metadata=metadata)
+        say({"text": "Hi!"})
+        assert [c["metadata"] for c in calls] == [metadata, default_metadata]
+
     def test_say_invalid(self):
         say = Say(client=self.web_client, channel="C111")
         with pytest.raises(ValueError):
