@@ -4,12 +4,12 @@ from slack_bolt.context.context import BoltContext
 from slack_bolt.error import BoltError
 from slack_bolt.request.internals import (
     parse_query,
-    parse_body,
     build_normalized_headers,
     build_context,
     extract_content_type,
     error_message_raw_body_required_in_http_mode,
 )
+from slack_bolt.util.utils import create_copy
 
 
 class BoltRequest:
@@ -59,13 +59,7 @@ class BoltRequest:
         self.headers = build_normalized_headers(headers)
         self.content_type = extract_content_type(self.headers)
 
-        if isinstance(body, str):
-            self.body = parse_body(self.raw_body, self.content_type)
-        elif isinstance(body, dict):
-            self.body = body
-        else:
-            self.body = {}
-
+        self.body = body if isinstance(body, dict) else {}
         self.context = build_context(BoltContext(context if context else {}), self.body)
         self.lazy_only = bool(self.headers.get("x-slack-bolt-lazy-only", [False])[0])
         self.lazy_function_name = self.headers.get("x-slack-bolt-lazy-function-name", [None])[0]
@@ -73,10 +67,12 @@ class BoltRequest:
 
     def to_copyable(self) -> "BoltRequest":
         body: Union[str, dict] = self.raw_body if self.mode == "http" else self.body
-        return BoltRequest(
+        copied = BoltRequest(
             body=body,
             query=self.query,
             headers=self.headers,
             context=self.context.to_copyable(),
             mode=self.mode,
         )
+        copied.body = create_copy(self.body)
+        return copied

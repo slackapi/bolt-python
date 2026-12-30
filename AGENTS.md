@@ -143,7 +143,7 @@ Docstrings are for the public interface only: what developers call, import, or i
 
 Incoming requests flow through a middleware chain before reaching listeners:
 
-1. **SSL Check** -> **Request Verification** (signature) -> **URL Verification** -> **Authorization** (token injection) -> **Ignoring Self Events** -> Custom middleware
+1. **SSL Check** -> **Request Verification** (signature) -> **Request Parsing** (body and context) -> **URL Verification** -> **Authorization** (token injection) -> **Ignoring Self Events** -> Custom middleware
 2. **Listener Matching** -- `ListenerMatcher` implementations check if a listener should handle the request
 3. **Listener Execution** -- listener-specific middleware runs, then `ack()` is called, then the handler executes
 
@@ -152,7 +152,7 @@ For FaaS environments (`process_before_response=True`), long-running handlers ex
 ### Core Abstractions
 
 - **`App` / `AsyncApp`** (`slack_bolt/app/`) -- Central class. Registers listeners via decorators (`@app.event()`, `@app.action()`, `@app.command()`, `@app.message()`, `@app.view()`, `@app.shortcut()`, `@app.options()`, `@app.function()`). Dispatches incoming requests through middleware to matching listeners.
-- **`Middleware`** (`slack_bolt/middleware/`) -- Abstract base with `process(req, resp, next)`. Built-in: authorization, request verification, SSL check, URL verification, assistant, self-event ignoring.
+- **`Middleware`** (`slack_bolt/middleware/`) -- Abstract base with `process(req, resp, next)`. Built-in: authorization, request verification, request parsing, SSL check, URL verification, assistant, self-event ignoring.
 - **`Listener`** (`slack_bolt/listener/`) -- Has matchers, middleware, and an ack/handler function. `CustomListener` is the main implementation.
 - **`ListenerMatcher`** (`slack_bolt/listener_matcher/`) -- Determines if a listener handles a given request. Built-in matchers for events, actions, commands, messages (regex), shortcuts, views, options, functions.
 - **`BoltContext`** (`slack_bolt/context/`) -- Dict-like object passed to listeners with `client`, `say()`, `ack()`, `respond()`, `complete()`, `fail()`, plus event metadata (`user_id`, `channel_id`, `team_id`, etc.).
