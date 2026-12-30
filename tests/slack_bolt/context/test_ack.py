@@ -1,3 +1,5 @@
+import json
+
 from slack_sdk.models.blocks import PlainTextObject, DividerBlock
 from slack_sdk.models.views import View
 
@@ -53,6 +55,20 @@ class TestAck:
             200,
             '{"text": "foo", "blocks": [{"type": "divider"}]}',
         )
+
+    def test_blocks_and_attachments(self):
+        ack = Ack()
+        response: BoltResponse = ack(
+            text="foo",
+            blocks=[{"type": "divider"}],
+            attachments=[{"text": "bar"}],
+        )
+        assert response.status == 200
+        assert json.loads(response.body) == {
+            "text": "foo",
+            "blocks": [{"type": "divider"}],
+            "attachments": [{"text": "bar"}],
+        }
 
     def test_unfurl_options(self):
         ack = Ack()
