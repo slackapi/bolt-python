@@ -1,5 +1,11 @@
 # bolt-python
 
+## 1.31.3
+
+### Patch Changes
+
+- ae700e3: Dispatch file-only messages with empty text to matching `app.message()` listeners in sync and async apps.
+
 ## 1.31.2
 
 ### Patch Changes
