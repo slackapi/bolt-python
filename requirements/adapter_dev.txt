@@ -54,6 +54,9 @@ pyramid>=2.1,<3; python_version >= "3.10"
 # Note: Pyramid depends on pkg_resources (deprecated in setuptools 67.5.0, removed in 82+). See: https://github.com/Pylons/pyramid/issues/3731
 setuptools<82
 
+# quart
+quart>=0.20,<1; python_version >= "3.9"
+
 # sanic
 # Note: Sanic pulls in tracerite via a wildcard version, so tracerite is co-pinned here.
 # Note: tracerite > 1.1.2 is incompatible with Python <= 3.8 and ships no requires_python, so an explicit ceiling is required.
