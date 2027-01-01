@@ -60,3 +60,17 @@ class TestAsyncArgs:
         assert arg_params["foo"] == "FOO"
         assert arg_params["bar"] == 123
         assert arg_params["ack"] is not None
+
+    def test_get_thread_context_injection(self, caplog):
+        with caplog.at_level(logging.WARNING):
+            arg_params: dict = build_async_required_kwargs(
+                logger=logging.getLogger(__name__),
+                required_arg_names=["get_thread_context", "ack"],
+                request=AsyncBoltRequest(body="", headers={}),
+                response=BoltResponse(status=200),
+                next_func=next,
+            )
+        assert "get_thread_context" in arg_params
+        assert arg_params["get_thread_context"] is None
+        assert arg_params["ack"] is not None
+        assert not caplog.records
